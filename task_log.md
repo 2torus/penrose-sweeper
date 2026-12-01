@@ -122,3 +122,19 @@ All Stage 1 architecture, gameplay, and process choices are finalized. Next step
 - Fixed React passive `wheel` listener warning by attaching a native `wheel` event listener with `{ passive: false }` directly to the `<canvas>` in `BoardCanvas.tsx`.
 - Added `~` prefix to the Custom board target tile count slider (`~N`) to reflect approximate cropping on non-square/aperiodic tilings, and ignored `*.tsbuildinfo` build caches.
 - Browser playtester agent verified all 5 Stage 1 tilings, controls, modals, and zero console errors.
+
+---
+
+## Q8 — Stage 2 Scope: Tilings, Themes & Playtest Upgrades
+Which new tilings, visual themes (including Windows 95 and Dark mode), and playtest UX upgrades should be included in Stage 2?
+
+## D8 — Stage 2 Includes +6 Tilings, 4 Themes (with Retro 7-Segment LED Clock), and UX Upgrades
+*Refs: Q8, C9*
+- **+6 Tilings (11 total):** Trihexagonal (Kagome), Truncated Square, Snub Square, Cairo Pentagonal, Rhombille, and Ammann–Beenker (8-fold aperiodic).
+- **4 Themes:** Geometric Light, Geometric Dark, Classic Windows (Win95/98 with 3D bevels, classic smiley reset, and SVG retro-digital 7-segment LED clock & mine counter), and Retro X11 / Xbomb.
+- **UX Upgrades:** Chord press-preview highlight, shareable board seed URLs (`?tiling=...&diff=...&adj=...&seed=...`), and hovered tile type + active neighbor count readout.
+
+## C10 — Theme Palette Abstraction & Deterministic Seed Plumbing
+*Refs: D8*
+- Extract a typed `CanvasThemePalette` used by `boardRenderer.ts` (including optional 3D bevel rendering for Win95/Xbomb themes) synchronized with CSS `[data-theme="..."]` variables.
+- Store the current board's `seed` in React state and support initializing a game from URL query parameters on page load.

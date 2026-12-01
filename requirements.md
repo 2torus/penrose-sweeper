@@ -57,12 +57,38 @@
 
 ---
 
+## Stage 2 — Expanded Tilings, Multi-Theme System & Playtest UX (Current Stage)
+
+### 1. Expanded Tiling Library (+6 Tilings, 11 Total)
+All new tilings implement the unified `TilingGenerator` interface with whole-tile rectangular cropping and dual Vertex/Edge adjacency:
+- **Archimedean / Semi-Regular:**
+  - **Trihexagonal (Kagome):** Alternating regular hexagons and equilateral triangles.
+  - **Truncated Square:** Regular octagons and squares.
+  - **Snub Square:** Squares and equilateral triangles in the `3.3.4.3.4` vertex configuration.
+- **Dual / Laves:**
+  - **Cairo Pentagonal:** Iconic 5-sided pentagons (dual of Snub Square).
+  - **Rhombille (Tumbling Blocks):** 60°/120° rhombs (dual of Trihexagonal).
+- **Aperiodic:**
+  - **Ammann–Beenker:** 8-fold octagonal aperiodic tiling of squares and 45°/135° rhombs.
+
+### 2. Multi-Theme System (4 Themes, Persisted in `localStorage`)
+Selectable from the UI header / Settings:
+- **Geometric Light** *(default)*: Clean mathematical paper aesthetic.
+- **Geometric Dark**: Deep slate/midnight palette with high-contrast numbers and subtle tile tinting.
+- **Classic Windows (Win95/98)**: Authentic `#c0c0c0` 3D beveled chrome, classic `🙂 / 😮 / 😵 / 😎` smiley reset button, bold primary number colors, and a **retro-digital 7-segment LED clock & mine counter** (with unlit ghost segments and glowing red digits).
+- **Retro X11 / Xbomb**: Vintage Motif/Athena Unix workstation aesthetic with muted steel-gray tones, etched borders, and monospace counters.
+
+### 3. Playtest Gameplay & UX Upgrades
+- **Chord Press-Preview:** Pressing down on a revealed number (or holding middle-click / left+right) visually highlights/depresses its unrevealed neighbor targets before releasing.
+- **Shareable Board Seeds:** "Copy Link" button encoding `?tiling=...&diff=...&adj=...&seed=...` (plus custom parameters if applicable) in the URL so any player can load and race the exact same board geometry.
+- **Hovered Tile Degree Readout:** Subtle readout in the footer/HUD showing the hovered tile's type and active neighbor count (e.g., `Thin Rhomb · 9 neighbors`).
+
+---
+
 ## Future Stages (Roadmap)
-- **Expanded Tiling Library:** Add as many tilings as possible via the pluggable generator interface, including:
+- **Additional Tilings (Stage 3+):**
   - Penrose P1 (Pentagons / Stars / Boats / Diamonds)
-  - Archimedean / semi-regular tilings (e.g., Trihexagonal / Kagome, Truncated Square, Snub Square, Rhombitrihexagonal, etc.)
-  - Dual / Laves tilings (e.g., Cairo Pentagonal, Floret Pentagonal, Rhombille)
-  - Additional aperiodic tilings (e.g., Ammann–Beenker, Hat / Spectre aperiodic monotile)
-- **Themes:** Retro X11 / Xbomb theme toggle (beveled gray tiles, 7-segment counters, classic smiley reset).
+  - Additional Archimedean & Laves tilings (e.g., Rhombitrihexagonal, Floret Pentagonal, Truncated Hexagonal)
+  - Aperiodic monotiles (Hat / Spectre)
 - **Enhanced Mobile / Touch Ergonomics:** Pinch-zoom, two-finger pan, long-press flagging.
-- **Educational / Mathematical Overlays (optional):** Highlighting vertex stars, matching-rule arcs on Penrose tiles, and tiling info cards.
+- **Educational / Mathematical Overlays & Stats:** Penrose matching-rule arcs, vertex star overlays, 3BV / efficiency stats.
