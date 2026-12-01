@@ -114,3 +114,11 @@ All Stage 1 architecture, gameplay, and process choices are finalized. Next step
 - Implemented the pluggable `TilingGenerator` architecture and all 5 Stage 1 tilings (Square, Triangular, Hexagonal, Penrose P3 Thick & Thin Rhombs, and Penrose P2 Kites & Darts derived via Conway's exact local bijection from the P3 Robinson triangulation).
 - Implemented the Minesweeper game engine (`pure-random` default, `safe-tile`, `safe-opening`, flood-fill, chording, optional `?` marks), `localStorage` settings & Top 10 high scores, HiDPI Canvas 2D renderer with pan/zoom and hover neighbor highlighting, React UI, and GitHub Pages workflow.
 - Verified with 25/25 passing Vitest unit tests and clean `tsc -b && vite build` production bundle.
+
+---
+
+## C9 — Playtest Feedback & Passive Wheel Listener Fix
+*Refs: C8*
+- Fixed React passive `wheel` listener warning by attaching a native `wheel` event listener with `{ passive: false }` directly to the `<canvas>` in `BoardCanvas.tsx`.
+- Added `~` prefix to the Custom board target tile count slider (`~N`) to reflect approximate cropping on non-square/aperiodic tilings, and ignored `*.tsbuildinfo` build caches.
+- Browser playtester agent verified all 5 Stage 1 tilings, controls, modals, and zero console errors.

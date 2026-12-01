@@ -297,7 +297,7 @@ export function App() {
       {settings.difficulty === 'custom' && (
         <div className="custom-bar">
           <label>
-            Tiles: <strong>{settings.customTileCount}</strong>
+            Tiles: <strong>~{settings.customTileCount}</strong>
             <input
               type="range"
               min={30}

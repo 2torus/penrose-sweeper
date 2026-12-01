@@ -94,16 +94,20 @@ export function BoardCanvas({
     return { x: clientX - rect.left, y: clientY - rect.top };
   }, []);
 
-  const handleWheel = useCallback(
-    (e: React.WheelEvent<HTMLCanvasElement>) => {
+  // Attach native non-passive wheel listener so preventDefault() stops page scroll cleanly
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const onWheel = (e: WheelEvent) => {
       e.preventDefault();
       const { x, y } = getLocalCoords(e.clientX, e.clientY);
       const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
       const baseScale = fitCameraToMesh(state.mesh.bbox, size.width, size.height, 24).scale;
       setCamera((prev) => zoomCameraAt(prev, x, y, factor, baseScale * 0.5, baseScale * 8));
-    },
-    [getLocalCoords, state.mesh.bbox, size.width, size.height],
-  );
+    };
+    canvas.addEventListener('wheel', onWheel, { passive: false });
+    return () => canvas.removeEventListener('wheel', onWheel);
+  }, [getLocalCoords, state.mesh.bbox, size.width, size.height]);
 
   const handlePointerDown = useCallback(
     (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -187,7 +191,6 @@ export function BoardCanvas({
         ref={canvasRef}
         className="board-canvas"
         style={{ width: size.width, height: size.height }}
-        onWheel={handleWheel}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
