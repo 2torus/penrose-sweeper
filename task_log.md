@@ -161,3 +161,19 @@ How should the XBomb theme match the real XBomb V2.2b app screenshot, and how sh
 ## C12 — Automatic Previews for Future Tilings
 *Refs: D9, C2*
 Because `TilingPicker` renders each thumbnail directly from `TilingGenerator.generate(...)` (cached once per tiling), any new tiling added to `TILING_REGISTRY` automatically gets a sharp hover preview with zero manual image assets.
+
+---
+
+## Q10 — Stage 3 Scope: Landmark Tilings, 3BV Stats, Shortcuts & Touch
+Which landmark tilings and gameplay/ergonomic upgrades should comprise Stage 3?
+
+## D10 — Stage 3 Includes +4 Tilings (Hat, Penrose P1, Floret, Rhombitrihexagonal), 3BV, Shortcuts & Touch
+*Refs: Q10, C12*
+- **+4 Tilings (15 total):** Einstein "Hat" Monotile (2023), Penrose P1 (Pentagons/Stars/Boats/Diamonds), Floret Pentagonal, and Rhombitrihexagonal (`3.4.6.4`).
+- **Speed-sweeping & Stats:** Keyboard shortcuts (`R` new game, `F` fit view, `Space` flag/chord under cursor) and graph-generalized **3BV** + **3BV/s** on win and in High Scores.
+- **Touch Ergonomics:** Long-press (~400ms) flagging and two-finger pinch-zoom & pan on the Canvas.
+
+## C13 — Generalizing 3BV & Exact Polykite/Penrose P1 Geometry
+*Refs: D10*
+- 3BV generalizes cleanly to arbitrary tiling graphs: count connected components of safe tiles with `adjacentMines === 0` (via the active adjacency mode) plus all safe tiles with `adjacentMines > 0` that have no 0-mine neighbor.
+- Store optional `bbbv` on `HighScoreEntry` (backwards-compatible with existing Stage 1/2 `localStorage` entries).

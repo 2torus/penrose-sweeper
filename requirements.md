@@ -86,10 +86,28 @@ Selectable from the UI header / Settings:
 
 ---
 
+## Stage 3 — Landmark Tilings (Hat Monotile & Penrose P1), 3BV Stats, Shortcuts & Touch (Current Stage)
+
+### 1. Landmark Tilings (+4 Tilings, 15 Total)
+All new tilings implement the unified `TilingGenerator` interface (automatically getting hover SVG previews, rectangular cropping, and dual Vertex/Edge adjacency):
+- **Einstein "Hat" Monotile (2023):** The 13-sided aperiodic polykite (unreflected hats + subtly tinted rare mirror-reflected anti-hats) generated via the Smith–Myers–Kaplan–Goodman-Strauss metatile substitution system.
+- **Penrose P1 (Pentagons, Stars, Boats & Diamonds):** Roger Penrose's original 1974 aperiodic tiling, completing the P1/P2/P3 Penrose trilogy.
+- **Floret Pentagonal:** 6-fold floral Laves tiling (exact geometric dual of Snub Trihexagonal).
+- **Rhombitrihexagonal (`3.4.6.4`):** 3-shape Archimedean tiling of regular hexagons, squares, and equilateral triangles.
+
+### 2. Speed-Sweeping & 3BV Stats
+- **Keyboard Shortcuts:** `R` (New Game), `F` (Fit View), `Space` (Flag unrevealed tile or Chord revealed number under the cursor; disabled while typing in inputs).
+- **Graph-Generalized 3BV & Efficiency:** Compute exact **3BV** (minimum left-clicks required to clear the board: count of 0-opening connected components + non-zero safe tiles not adjacent to any 0-tile) and display **3BV** and **3BV/s** on win and in High Scores entries.
+
+### 3. Mobile / Touch Ergonomics
+- **Long-press (~400ms)** on a tile to toggle flag on touch devices.
+- **Two-finger pinch-zoom & pan** on the HTML5 Canvas board.
+
+---
+
 ## Future Stages (Roadmap)
-- **Additional Tilings (Stage 3+):**
-  - Penrose P1 (Pentagons / Stars / Boats / Diamonds)
-  - Additional Archimedean & Laves tilings (e.g., Rhombitrihexagonal, Floret Pentagonal, Truncated Hexagonal)
-  - Aperiodic monotiles (Hat / Spectre)
-- **Enhanced Mobile / Touch Ergonomics:** Pinch-zoom, two-finger pan, long-press flagging.
-- **Educational / Mathematical Overlays & Stats:** Penrose matching-rule arcs, vertex star overlays, 3BV / efficiency stats.
+- **Additional Tilings (Stage 4+):**
+  - Chiral **Spectre** aperiodic monotile (2023)
+  - Hyperbolic / Poincaré disk tilings (e.g., `{7,3}` or `{5,4}`)
+  - Additional Archimedean / Laves tilings (Truncated Hexagonal, Truncated Trihexagonal)
+- **Educational / Mathematical Overlays & Solver:** Penrose matching-rule arcs, optional No-Guess (pure deduction) board generator, optional retro sound effects.
