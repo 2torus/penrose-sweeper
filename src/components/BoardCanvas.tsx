@@ -58,16 +58,13 @@ export function BoardCanvas({
     isChordPress: boolean;
   } | null>(null);
 
-  const updateHovered = useCallback(
-    (next: number | null) => {
-      setHoveredTileId((prev) => {
-        if (prev === next) return prev;
-        onHoverChange?.(next);
-        return next;
-      });
-    },
-    [onHoverChange],
-  );
+  const updateHovered = useCallback((next: number | null) => {
+    setHoveredTileId((prev) => (prev === next ? prev : next));
+  }, []);
+
+  useEffect(() => {
+    onHoverChange?.(hoveredTileId);
+  }, [hoveredTileId, onHoverChange]);
 
   // Track container dimensions
   useEffect(() => {

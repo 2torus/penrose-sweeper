@@ -4,6 +4,66 @@ import type { Tile } from '../tilings/types';
 import type { Camera } from './camera';
 import { getThemePalette, type CanvasThemePalette, type ThemeId } from './themes';
 
+let cachedStippleNormal: HTMLCanvasElement | null = null;
+let cachedStippleLight: HTMLCanvasElement | null = null;
+
+function getX11StipplePattern(
+  ctx: CanvasRenderingContext2D,
+  variant: 'normal' | 'light',
+  scale: number,
+  offsetX: number,
+  offsetY: number,
+): CanvasPattern | null {
+  if (typeof document === 'undefined') return null;
+
+  if (variant === 'normal' && !cachedStippleNormal) {
+    const c = document.createElement('canvas');
+    c.width = 4;
+    c.height = 4;
+    const g = c.getContext('2d');
+    if (g) {
+      // Classic X11 50% checkerboard stipple (2x2 pattern tiled in 4x4)
+      g.fillStyle = '#ffffff';
+      g.fillRect(0, 0, 4, 4);
+      g.fillStyle = '#2b2b2b';
+      for (let y = 0; y < 4; y++) {
+        for (let x = 0; x < 4; x++) {
+          if ((x + y) % 2 === 0) g.fillRect(x, y, 1, 1);
+        }
+      }
+    }
+    cachedStippleNormal = c;
+  }
+
+  if (variant === 'light' && !cachedStippleLight) {
+    const c = document.createElement('canvas');
+    c.width = 4;
+    c.height = 4;
+    const g = c.getContext('2d');
+    if (g) {
+      // Subtle lighter stipple for hover/secondary tiles
+      g.fillStyle = '#ffffff';
+      g.fillRect(0, 0, 4, 4);
+      g.fillStyle = '#4a4a4a';
+      g.fillRect(0, 0, 1, 1);
+      g.fillRect(2, 0, 1, 1);
+      g.fillRect(1, 2, 1, 1);
+      g.fillRect(3, 2, 1, 1);
+    }
+    cachedStippleLight = c;
+  }
+
+  const src = variant === 'normal' ? cachedStippleNormal : cachedStippleLight;
+  if (!src) return null;
+  const pat = ctx.createPattern(src, 'repeat');
+  if (pat && typeof DOMMatrix !== 'undefined' && pat.setTransform) {
+    // Undo world transform so stipple pixels remain crisp 1:1 screen pixels
+    const inv = 1 / scale;
+    pat.setTransform(new DOMMatrix().translate(-offsetX * inv, -offsetY * inv).scale(inv, inv));
+  }
+  return pat;
+}
+
 function tracePolygon(ctx: CanvasRenderingContext2D, tile: Tile): void {
   const verts = tile.vertices;
   ctx.beginPath();
@@ -193,8 +253,17 @@ export function renderBoard(
   ctx.translate(camera.offsetX, camera.offsetY);
   ctx.scale(camera.scale, camera.scale);
 
-  const strokeWidth = Math.max(0.75, Math.min(1.6, camera.scale * 0.035)) / camera.scale;
+  const strokeWidth = palette.stipplePattern
+    ? 1.5 / camera.scale
+    : Math.max(0.75, Math.min(1.6, camera.scale * 0.035)) / camera.scale;
   ctx.lineJoin = 'round';
+
+  const stippleNormal = palette.stipplePattern
+    ? getX11StipplePattern(ctx, 'normal', camera.scale, camera.offsetX, camera.offsetY)
+    : null;
+  const stippleLight = palette.stipplePattern
+    ? getX11StipplePattern(ctx, 'light', camera.scale, camera.offsetX, camera.offsetY)
+    : null;
 
   for (const tile of state.mesh.tiles) {
     const id = tile.id;
@@ -215,6 +284,13 @@ export function renderBoard(
       ctx.fillStyle = palette.chordPreviewFill;
     } else if (isRevealed) {
       ctx.fillStyle = palette.revealedFill(tile.tileType, isNeighbor);
+    } else if (palette.stipplePattern && stippleNormal && !isHovered && !isNeighbor) {
+      const isSecondary =
+        tile.tileType === 'thin-rhomb' ||
+        tile.tileType === 'dart' ||
+        tile.tileType === 'ab-rhomb' ||
+        tile.tileType === 'rhomb-1';
+      ctx.fillStyle = isSecondary && stippleLight ? stippleLight : stippleNormal;
     } else {
       ctx.fillStyle = palette.unrevealedFill(tile.tileType, isHovered, isNeighbor);
     }
@@ -292,7 +368,10 @@ export function renderBoard(
       const count = state.adjacentMines[id];
       if (count > 0) {
         const fontSize = Math.max(9, Math.min(pixelRadius * 1.4, 26));
-        ctx.font = `700 ${fontSize}px ui-sans-serif, system-ui, -apple-system, sans-serif`;
+        const fontFamily = palette.monoNumbers
+          ? "ui-monospace, 'DejaVu Sans Mono', Menlo, Consolas, monospace"
+          : 'ui-sans-serif, system-ui, -apple-system, sans-serif';
+        ctx.font = `700 ${fontSize}px ${fontFamily}`;
         ctx.fillStyle = palette.numberColors[count] ?? palette.defaultNumberColor;
         ctx.fillText(String(count), sx, sy + 0.5);
       }

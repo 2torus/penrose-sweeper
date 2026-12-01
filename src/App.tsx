@@ -3,6 +3,7 @@ import { BoardCanvas } from './components/BoardCanvas';
 import { formatTimeMs, HighScoresModal } from './components/HighScoresModal';
 import { SettingsModal } from './components/SettingsModal';
 import { SevenSegmentDisplay } from './components/SevenSegmentDisplay';
+import { TilingPicker } from './components/TilingPicker';
 import { chordTile, createGame, getNeighbors, revealTile, toggleMark } from './game/engine';
 import {
   DIFFICULTY_PRESETS,
@@ -313,15 +314,8 @@ export function App() {
 
   const minesRemaining = game.mineCount - game.flagCount;
 
-  const aperiodicTilings = TILING_REGISTRY.filter(
-    (g) => g.category === 'penrose' || g.id === 'ammann-beenker',
-  );
-  const regularTilings = TILING_REGISTRY.filter((g) => g.category === 'regular');
-  const semiRegularTilings = TILING_REGISTRY.filter(
-    (g) => g.category === 'other' && g.id !== 'ammann-beenker',
-  );
-
   const isWin95 = settings.theme === 'win95';
+  const isXbomb = settings.theme === 'xbomb';
 
   const smileyFace =
     game.status === 'won'
@@ -357,36 +351,14 @@ export function App() {
         </div>
 
         <div className="controls-bar">
-          <label className="control-field">
+          <div className="control-field">
             <span>Tiling</span>
-            <select
+            <TilingPicker
               value={settings.tilingId}
-              onChange={(e) => updateSettings({ tilingId: e.target.value }, true)}
-              aria-label="Tiling"
-            >
-              <optgroup label="Penrose & Aperiodic">
-                {aperiodicTilings.map((g) => (
-                  <option key={g.id} value={g.id}>
-                    {g.name}
-                  </option>
-                ))}
-              </optgroup>
-              <optgroup label="Regular Tilings (Xbomb)">
-                {regularTilings.map((g) => (
-                  <option key={g.id} value={g.id}>
-                    {g.name}
-                  </option>
-                ))}
-              </optgroup>
-              <optgroup label="Semi-Regular & Dual">
-                {semiRegularTilings.map((g) => (
-                  <option key={g.id} value={g.id}>
-                    {g.name}
-                  </option>
-                ))}
-              </optgroup>
-            </select>
-          </label>
+              theme={settings.theme}
+              onChange={(tilingId) => updateSettings({ tilingId }, true)}
+            />
+          </div>
 
           <label className="control-field">
             <span>Difficulty</span>
@@ -501,13 +473,13 @@ export function App() {
           {isWin95 ? (
             <SevenSegmentDisplay value={formatLedMines(minesRemaining)} label="Remaining mines" />
           ) : (
-            <div className="hud-stat" title="Remaining mines">
-              <span className="hud-label">Mines</span>
+            <div className="hud-stat" title="Remaining mines (Unexploded Bombs)">
+              <span className="hud-label">{isXbomb ? 'UXB :' : 'Mines'}</span>
               <span className="hud-value mono">{minesRemaining}</span>
             </div>
           )}
           <div className="hud-stat" title="Total tiles on board">
-            <span className="hud-label">Tiles</span>
+            <span className="hud-label">{isXbomb ? 'Tiles :' : 'Tiles'}</span>
             <span className="hud-value mono">{game.mesh.tiles.length}</span>
           </div>
         </div>
@@ -545,8 +517,10 @@ export function App() {
             <SevenSegmentDisplay value={formatLedClock(elapsedMs)} label="Elapsed time" />
           ) : (
             <div className="hud-stat" title="Elapsed time">
-              <span className="hud-label">Time</span>
-              <span className="hud-value mono">{formatTimeMs(elapsedMs)}</span>
+              <span className="hud-label">{isXbomb ? 'Time :' : 'Time'}</span>
+              <span className="hud-value mono">
+                {isXbomb ? Math.floor(elapsedMs / 1000) : formatTimeMs(elapsedMs)}
+              </span>
             </div>
           )}
 

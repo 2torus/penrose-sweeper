@@ -30,7 +30,7 @@ export const THEME_OPTIONS: readonly ThemeMeta[] = [
     id: 'xbomb',
     name: 'Retro X11 / Xbomb',
     shortName: 'Xbomb',
-    description: 'Vintage Motif/X11 workstation palette with etched borders.',
+    description: 'Authentic XBomb V2.2b X11 look: crisp black-on-white lines, stippled tiles, UXB counter.',
   },
 ];
 
@@ -51,6 +51,8 @@ export interface CanvasThemePalette {
   readonly questionColor: string;
   readonly wrongFlagColor: string;
   readonly bevel3d: boolean;
+  readonly stipplePattern: boolean;
+  readonly monoNumbers: boolean;
   readonly bevelLight: string;
   readonly bevelDark: string;
   readonly numberColors: Readonly<Record<number, string>>;
@@ -103,6 +105,8 @@ const GEOMETRIC_LIGHT: CanvasThemePalette = {
   questionColor: '#475569',
   wrongFlagColor: '#dc2626',
   bevel3d: false,
+  stipplePattern: false,
+  monoNumbers: false,
   bevelLight: '#ffffff',
   bevelDark: '#64748b',
   numberColors: {
@@ -154,6 +158,8 @@ const GEOMETRIC_DARK: CanvasThemePalette = {
   questionColor: '#cbd5e1',
   wrongFlagColor: '#f87171',
   bevel3d: false,
+  stipplePattern: false,
+  monoNumbers: false,
   bevelLight: '#64748b',
   bevelDark: '#0f172a',
   numberColors: {
@@ -205,6 +211,8 @@ const CLASSIC_WIN95: CanvasThemePalette = {
   questionColor: '#000000',
   wrongFlagColor: '#ff0000',
   bevel3d: true,
+  stipplePattern: false,
+  monoNumbers: false,
   bevelLight: '#ffffff',
   bevelDark: '#7b7b7b',
   numberColors: {
@@ -239,52 +247,49 @@ const CLASSIC_WIN95: CanvasThemePalette = {
 };
 
 const RETRO_XBOMB: CanvasThemePalette = {
-  background: '#5e6b73',
-  borderUnrevealed: '#3c464d',
-  borderRevealed: '#6f7c85',
-  hoverStroke: '#f59e0b',
-  neighborStroke: 'rgba(245, 158, 11, 0.45)',
-  chordPreviewFill: '#8b99a2',
-  chordPreviewStroke: '#f59e0b',
-  explodedFill: '#d94848',
-  lostMineFill: '#b0b8bd',
-  mineColor: '#111619',
-  mineGlint: '#e2e8f0',
-  flagPole: '#111619',
-  flagPennant: '#c82333',
-  questionColor: '#1a2024',
-  wrongFlagColor: '#d92626',
-  bevel3d: true,
-  bevelLight: '#d8e0e5',
-  bevelDark: '#4f5b63',
+  background: '#ffffff',
+  borderUnrevealed: '#000000',
+  borderRevealed: '#000000',
+  hoverStroke: '#0000aa',
+  neighborStroke: 'rgba(0, 0, 170, 0.45)',
+  chordPreviewFill: '#e6e6e6',
+  chordPreviewStroke: '#0000aa',
+  explodedFill: '#ff9999',
+  lostMineFill: '#ffffff',
+  mineColor: '#000000',
+  mineGlint: '#ffffff',
+  flagPole: '#000000',
+  flagPennant: '#cc0000',
+  questionColor: '#000000',
+  wrongFlagColor: '#cc0000',
+  bevel3d: false,
+  stipplePattern: true,
+  monoNumbers: true,
+  bevelLight: '#ffffff',
+  bevelDark: '#000000',
   numberColors: {
-    1: '#0b4f8c',
-    2: '#146b3a',
-    3: '#b51d1d',
-    4: '#3b2478',
-    5: '#7a2020',
-    6: '#0d6666',
-    7: '#111619',
-    8: '#455057',
-    9: '#753c00',
-    10: '#6e196e',
-    11: '#9e1c4a',
-    12: '#0b5c7a',
+    1: '#0000a0',
+    2: '#007000',
+    3: '#a00000',
+    4: '#000060',
+    5: '#700000',
+    6: '#006868',
+    7: '#000000',
+    8: '#404040',
+    9: '#663300',
+    10: '#660066',
+    11: '#990044',
+    12: '#004466',
   },
-  defaultNumberColor: '#111619',
-  unrevealedFill(tileType, isHovered, isNeighbor) {
-    if (isHovered) return '#b6c3cb';
-    if (isNeighbor) return '#aebcc5';
-    const b = tileShadeBucket(tileType);
-    if (b === 0) return '#9aa9b2';
-    if (b === 1) return '#a7b5be';
-    return '#8f9ea8';
+  defaultNumberColor: '#000000',
+  unrevealedFill(_tileType, isHovered, isNeighbor) {
+    if (isHovered) return '#d8e4f5';
+    if (isNeighbor) return '#e8eef7';
+    return '#b8b8b8';
   },
-  revealedFill(tileType, isNeighbor) {
-    if (isNeighbor) return '#cad5dc';
-    const b = tileShadeBucket(tileType);
-    if (b === 1) return '#c2ccd2';
-    return '#b9c4cb';
+  revealedFill(_tileType, isNeighbor) {
+    if (isNeighbor) return '#eef3fc';
+    return '#ffffff';
   },
 };
 
