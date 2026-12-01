@@ -72,6 +72,9 @@ function tileShadeBucket(tileType: string): 0 | 1 | 2 {
     case 'cairo-h':
     case 'rhomb-0':
     case 'tri-up':
+    case 'hat':
+    case 'p1-pentagon':
+    case 'floret-a':
       return 0;
     case 'thin-rhomb':
     case 'dart':
@@ -80,8 +83,13 @@ function tileShadeBucket(tileType: string): 0 | 1 | 2 {
     case 'cairo-v':
     case 'rhomb-1':
     case 'tri-down':
+    case 'hat-reflected':
+    case 'p1-diamond':
+    case 'floret-b':
       return 1;
     case 'rhomb-2':
+    case 'p1-boat':
+    case 'p1-star':
       return 2;
     default:
       return 0;

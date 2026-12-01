@@ -1,9 +1,13 @@
 import { ammannBeenkerTiling } from './ammannBeenker';
 import { cairoPentagonalTiling } from './cairoPentagonal';
+import { einsteinHatTiling } from './einsteinHat';
+import { floretPentagonalTiling } from './floretPentagonal';
 import { hexagonalTiling } from './hexagonal';
+import { penroseP1Tiling } from './penroseP1';
 import { penroseP2Tiling } from './penroseP2';
 import { penroseP3Tiling } from './penroseP3';
 import { rhombilleTiling } from './rhombille';
+import { rhombitrihexagonalTiling } from './rhombitrihexagonal';
 import { snubSquareTiling } from './snubSquare';
 import { squareTiling } from './square';
 import { triangularTiling } from './triangular';
@@ -15,6 +19,8 @@ export const TILING_REGISTRY: readonly TilingGenerator[] = [
   // Penrose & Aperiodic
   penroseP3Tiling,
   penroseP2Tiling,
+  penroseP1Tiling,
+  einsteinHatTiling,
   ammannBeenkerTiling,
   // Regular (Xbomb)
   squareTiling,
@@ -22,6 +28,8 @@ export const TILING_REGISTRY: readonly TilingGenerator[] = [
   hexagonalTiling,
   // Semi-Regular (Archimedean) & Dual (Laves)
   cairoPentagonalTiling,
+  floretPentagonalTiling,
+  rhombitrihexagonalTiling,
   trihexagonalTiling,
   truncatedSquareTiling,
   snubSquareTiling,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getTilingGenerator } from '../tilings/registry';
-import { chordTile, createGame, getNeighbors, revealTile, toggleMark } from './engine';
+import { chordTile, compute3BV, createGame, getNeighbors, revealTile, toggleMark } from './engine';
 
 function deterministicRng(seed = 1): () => number {
   let s = seed | 0;
@@ -133,5 +133,22 @@ describe('Minesweeper game engine', () => {
     }
     expect(game.status).toBe('won');
     expect(game.flagCount).toBe(game.mineCount);
+  });
+
+  it('computes graph-generalized 3BV accurately on arbitrary tilings', () => {
+    const hatMesh = getTilingGenerator('einstein-hat').generate({
+      targetTileCount: 80,
+      aspectRatio: 1.4,
+      seed: 10,
+    });
+    const game = createGame(hatMesh, {
+      adjacencyMode: 'vertex',
+      firstClickMode: 'pure-random',
+      mineCount: 12,
+      rng: deterministicRng(10),
+    });
+    const bbbv = compute3BV(hatMesh, game.mines, game.adjacentMines, 'vertex');
+    expect(bbbv).toBeGreaterThanOrEqual(1);
+    expect(bbbv).toBeLessThanOrEqual(hatMesh.tiles.length - game.mineCount);
   });
 });

@@ -4,7 +4,7 @@ import { formatTimeMs, HighScoresModal } from './components/HighScoresModal';
 import { SettingsModal } from './components/SettingsModal';
 import { SevenSegmentDisplay } from './components/SevenSegmentDisplay';
 import { TilingPicker } from './components/TilingPicker';
-import { chordTile, createGame, getNeighbors, revealTile, toggleMark } from './game/engine';
+import { chordTile, compute3BV, createGame, getNeighbors, revealTile, toggleMark } from './game/engine';
 import {
   DIFFICULTY_PRESETS,
   getDifficultySpec,
@@ -38,9 +38,17 @@ const TILE_TYPE_LABELS: Record<string, string> = {
   'ab-rhomb': 'Rhomb (45°/135°)',
   'cairo-h': 'Cairo Pentagon',
   'cairo-v': 'Cairo Pentagon',
+  'floret-a': 'Floret Pentagon',
+  'floret-b': 'Floret Pentagon',
   'rhomb-0': 'Rhomb (60°/120°)',
   'rhomb-1': 'Rhomb (60°/120°)',
   'rhomb-2': 'Rhomb (60°/120°)',
+  'p1-pentagon': 'Pentagon',
+  'p1-diamond': 'Diamond (36°/144°)',
+  'p1-boat': 'Boat',
+  'p1-star': 'Star',
+  hat: 'Hat (Polykite)',
+  'hat-reflected': 'Reflected Anti-Hat',
 };
 
 function seededRng(seed: number): () => number {
@@ -169,9 +177,10 @@ export function App() {
   const [isBoardPressed, setIsBoardPressed] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [lastWinRecord, setLastWinRecord] = useState<{
-    entryId: string;
+    entryId: string | null;
     rank: number | null;
     timeMs: number;
+    bbbv: number;
   } | null>(null);
 
   const recordedWinRef = useRef<number | null>(null);
@@ -202,7 +211,7 @@ export function App() {
     return () => window.clearInterval(id);
   }, [game.status]);
 
-  // Record high score automatically on preset win
+  // Record high score + 3BV automatically on win
   useEffect(() => {
     if (
       game.status === 'won' &&
@@ -212,6 +221,7 @@ export function App() {
     ) {
       recordedWinRef.current = game.endedAtMs;
       const elapsed = Math.max(100, game.endedAtMs - game.startedAtMs);
+      const bbbv = compute3BV(game.mesh, game.mines, game.adjacentMines, game.adjacencyMode);
       if (settings.difficulty !== 'custom') {
         const key = makeHighScoreKey(
           currentGenerator.id,
@@ -219,20 +229,30 @@ export function App() {
           effectiveAdjacency,
           currentGenerator.hasDistinctAdjacency,
         );
-        const result = recordHighScore(key, elapsed, settings.playerName);
+        const result = recordHighScore(key, elapsed, settings.playerName, bbbv);
         setLastWinRecord({
           entryId: result.entry.id,
           rank: result.rank,
           timeMs: elapsed,
+          bbbv,
         });
       } else {
-        setLastWinRecord(null);
+        setLastWinRecord({
+          entryId: null,
+          rank: null,
+          timeMs: elapsed,
+          bbbv,
+        });
       }
     }
   }, [
     game.status,
     game.startedAtMs,
     game.endedAtMs,
+    game.mesh,
+    game.mines,
+    game.adjacentMines,
+    game.adjacencyMode,
     settings.difficulty,
     settings.playerName,
     currentGenerator,
@@ -306,6 +326,42 @@ export function App() {
     setNowMs(t);
     setGame((prev) => chordTile(prev, tileId, t));
   }, []);
+
+  // Keyboard shortcuts: R = New Game, F = Fit View, Space = Flag / Chord hovered tile
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (showSettings || showScores) return;
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+      if (e.key === 'r' || e.key === 'R') {
+        e.preventDefault();
+        startFreshGame(settings);
+      } else if (e.key === 'f' || e.key === 'F') {
+        e.preventDefault();
+        setResetViewNonce((n) => n + 1);
+      } else if (e.code === 'Space' && hoveredTileId !== null) {
+        e.preventDefault();
+        if (game.revealed[hoveredTileId] === 1) {
+          handleChord(hoveredTileId);
+        } else {
+          handleFlag(hoveredTileId);
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [
+    showSettings,
+    showScores,
+    settings,
+    hoveredTileId,
+    game.revealed,
+    startFreshGame,
+    handleChord,
+    handleFlag,
+  ]);
 
   const elapsedMs =
     game.startedAtMs === null
@@ -556,18 +612,22 @@ export function App() {
       {game.status === 'won' && lastWinRecord && (
         <div className="win-banner">
           <span>
-            Cleared in <strong>{formatTimeMs(lastWinRecord.timeMs)}</strong>
+            Cleared in <strong>{formatTimeMs(lastWinRecord.timeMs)}</strong> ·{' '}
+            <strong>3BV: {lastWinRecord.bbbv}</strong> (
+            {(lastWinRecord.bbbv / (lastWinRecord.timeMs / 1000)).toFixed(2)} 3BV/s)
             {lastWinRecord.rank !== null
               ? ` — New Top 10 Rank #${lastWinRecord.rank}!`
               : '!'}
           </span>
-          <button
-            type="button"
-            className="btn btn-compact btn-primary"
-            onClick={() => setShowScores(true)}
-          >
-            View Leaderboard
-          </button>
+          {lastWinRecord.entryId && (
+            <button
+              type="button"
+              className="btn btn-compact btn-primary"
+              onClick={() => setShowScores(true)}
+            >
+              View Leaderboard
+            </button>
+          )}
         </div>
       )}
 
@@ -595,7 +655,7 @@ export function App() {
           )}
         </span>
         <span>
-          Left: Reveal/Chord · Right: Flag · Middle or L+R: Chord Preview · Scroll: Zoom · Drag: Pan
+          Left: Reveal/Chord · Right/Long-press: Flag · Space: Flag/Chord · R: New · F: Fit
         </span>
       </footer>
 

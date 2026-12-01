@@ -177,3 +177,12 @@ Which landmark tilings and gameplay/ergonomic upgrades should comprise Stage 3?
 *Refs: D10*
 - 3BV generalizes cleanly to arbitrary tiling graphs: count connected components of safe tiles with `adjacentMines === 0` (via the active adjacency mode) plus all safe tiles with `adjacentMines > 0` that have no 0-mine neighbor.
 - Store optional `bbbv` on `HighScoreEntry` (backwards-compatible with existing Stage 1/2 `localStorage` entries).
+
+---
+
+## C14 — Stage 3 Implemented and Verified
+*Refs: D10, C13*
+- Added 4 landmark tilings (15 total): **Einstein "Hat" Monotile** (2023 aperiodic polykite via Kaplan's H/T/P/F metatile substitution with subtle shading on rare reflected anti-hats), **Penrose P1** (Pentagons, Stars, Boats & Diamonds completing the P1/P2/P3 trilogy), **Floret Pentagonal**, and **Rhombitrihexagonal (`3.4.6.4`)** — all automatically receiving live hover SVG previews in `TilingPicker`.
+- Implemented graph-generalized **3BV** + **3BV/s** stats displayed on win and stored in High Scores.
+- Added keyboard shortcuts (`R` new game, `F` fit view, `Space` flag/chord hovered tile) and touch ergonomics (400ms long-press flagging + two-finger pinch-zoom & pan).
+- Verified with 66/66 passing Vitest unit tests and clean `tsc -b && vite build`.

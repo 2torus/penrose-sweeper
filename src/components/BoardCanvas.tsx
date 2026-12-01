@@ -25,6 +25,7 @@ interface BoardCanvasProps {
 }
 
 const EMPTY_SET: ReadonlySet<number> = new Set();
+const LONG_PRESS_MS = 400;
 
 export function BoardCanvas({
   state,
@@ -47,9 +48,18 @@ export function BoardCanvas({
   const [hoveredTileId, setHoveredTileId] = useState<number | null>(null);
   const [chordPreviewIds, setChordPreviewIds] = useState<ReadonlySet<number>>(EMPTY_SET);
 
+  const activePointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
+  const pinchRef = useRef<{
+    dist: number;
+    midX: number;
+    midY: number;
+  } | null>(null);
+  const longPressTimerRef = useRef<number | null>(null);
+
   const dragRef = useRef<{
     active: boolean;
     moved: boolean;
+    longPressed: boolean;
     startX: number;
     startY: number;
     origOffsetX: number;
@@ -58,6 +68,13 @@ export function BoardCanvas({
     isChordPress: boolean;
   } | null>(null);
 
+  const clearLongPress = useCallback(() => {
+    if (longPressTimerRef.current !== null) {
+      window.clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+  }, []);
+
   const updateHovered = useCallback((next: number | null) => {
     setHoveredTileId((prev) => (prev === next ? prev : next));
   }, []);
@@ -65,6 +82,8 @@ export function BoardCanvas({
   useEffect(() => {
     onHoverChange?.(hoveredTileId);
   }, [hoveredTileId, onHoverChange]);
+
+  useEffect(() => clearLongPress, [clearLongPress]);
 
   // Track container dimensions
   useEffect(() => {
@@ -150,6 +169,24 @@ export function BoardCanvas({
   const handlePointerDown = useCallback(
     (e: React.PointerEvent<HTMLCanvasElement>) => {
       const { x, y } = getLocalCoords(e.clientX, e.clientY);
+      e.currentTarget.setPointerCapture(e.pointerId);
+      activePointersRef.current.set(e.pointerId, { x, y });
+
+      // Two-finger pinch-zoom & pan initiation
+      if (activePointersRef.current.size === 2) {
+        clearLongPress();
+        dragRef.current = null;
+        setChordPreviewIds(EMPTY_SET);
+        onBoardPressChange?.(false);
+        const pts = Array.from(activePointersRef.current.values());
+        pinchRef.current = {
+          dist: Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y),
+          midX: (pts[0].x + pts[1].x) * 0.5,
+          midY: (pts[0].y + pts[1].y) * 0.5,
+        };
+        return;
+      }
+
       const worldPt = screenToWorld(camera, x, y);
       const hit = hitTestMesh(state.mesh, worldPt);
 
@@ -162,6 +199,7 @@ export function BoardCanvas({
       dragRef.current = {
         active: true,
         moved: false,
+        longPressed: false,
         startX: x,
         startY: y,
         origOffsetX: camera.offsetX,
@@ -177,20 +215,62 @@ export function BoardCanvas({
         setChordPreviewIds(computeChordPreview(hit));
       }
 
-      e.currentTarget.setPointerCapture(e.pointerId);
+      // Long-press (~400ms) on touch devices toggles flag on unrevealed tiles
+      if (e.pointerType === 'touch' && hit !== null && state.revealed[hit] === 0) {
+        clearLongPress();
+        longPressTimerRef.current = window.setTimeout(() => {
+          longPressTimerRef.current = null;
+          const d = dragRef.current;
+          if (d && d.active && !d.moved && activePointersRef.current.size === 1) {
+            d.longPressed = true;
+            onFlag(hit);
+            navigator.vibrate?.(15);
+          }
+        }, LONG_PRESS_MS);
+      }
     },
-    [getLocalCoords, camera, state, computeChordPreview, onBoardPressChange],
+    [getLocalCoords, camera, state, computeChordPreview, onBoardPressChange, clearLongPress, onFlag],
   );
 
   const handlePointerMove = useCallback(
     (e: React.PointerEvent<HTMLCanvasElement>) => {
       const { x, y } = getLocalCoords(e.clientX, e.clientY);
+      if (activePointersRef.current.has(e.pointerId)) {
+        activePointersRef.current.set(e.pointerId, { x, y });
+      }
+
+      // Handle active two-finger pinch-zoom & pan
+      if (activePointersRef.current.size === 2 && pinchRef.current) {
+        const pts = Array.from(activePointersRef.current.values());
+        const nextDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+        const nextMidX = (pts[0].x + pts[1].x) * 0.5;
+        const nextMidY = (pts[0].y + pts[1].y) * 0.5;
+        const prev = pinchRef.current;
+        const factor = prev.dist > 10 ? nextDist / prev.dist : 1;
+        const panDx = nextMidX - prev.midX;
+        const panDy = nextMidY - prev.midY;
+        const baseScale = fitCameraToMesh(state.mesh.bbox, size.width, size.height, 24).scale;
+
+        setCamera((cam) => {
+          const panned: Camera = {
+            ...cam,
+            offsetX: cam.offsetX + panDx,
+            offsetY: cam.offsetY + panDy,
+          };
+          return zoomCameraAt(panned, nextMidX, nextMidY, factor, baseScale * 0.5, baseScale * 8);
+        });
+
+        pinchRef.current = { dist: nextDist, midX: nextMidX, midY: nextMidY };
+        return;
+      }
+
       const drag = dragRef.current;
       if (drag && drag.active && drag.button !== 2 && !drag.isChordPress) {
         const dx = x - drag.startX;
         const dy = y - drag.startY;
-        if (drag.moved || Math.hypot(dx, dy) > 6) {
+        if (drag.moved || Math.hypot(dx, dy) > 7) {
           drag.moved = true;
+          clearLongPress();
           setCamera((prev) => ({
             ...prev,
             offsetX: drag.origOffsetX + dx,
@@ -210,18 +290,33 @@ export function BoardCanvas({
         setChordPreviewIds(computeChordPreview(hit));
       }
     },
-    [getLocalCoords, camera, state.mesh, updateHovered, computeChordPreview],
+    [
+      getLocalCoords,
+      camera,
+      state.mesh,
+      size.width,
+      size.height,
+      updateHovered,
+      computeChordPreview,
+      clearLongPress,
+    ],
   );
 
   const handlePointerUp = useCallback(
     (e: React.PointerEvent<HTMLCanvasElement>) => {
+      activePointersRef.current.delete(e.pointerId);
+      if (activePointersRef.current.size < 2) {
+        pinchRef.current = null;
+      }
+
+      clearLongPress();
       const drag = dragRef.current;
       dragRef.current = null;
       onBoardPressChange?.(false);
       setChordPreviewIds(EMPTY_SET);
 
       if (!drag) return;
-      if (drag.moved) return;
+      if (drag.moved || drag.longPressed) return;
 
       const { x, y } = getLocalCoords(e.clientX, e.clientY);
       const worldPt = screenToWorld(camera, x, y);
@@ -252,14 +347,16 @@ export function BoardCanvas({
       onFlag,
       onReveal,
       onBoardPressChange,
+      clearLongPress,
     ],
   );
 
   const handlePointerLeave = useCallback(() => {
+    clearLongPress();
     updateHovered(null);
     setChordPreviewIds(EMPTY_SET);
     onBoardPressChange?.(false);
-  }, [updateHovered, onBoardPressChange]);
+  }, [clearLongPress, updateHovered, onBoardPressChange]);
 
   return (
     <div ref={containerRef} className="board-canvas-container">
@@ -270,6 +367,7 @@ export function BoardCanvas({
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
         onPointerLeave={handlePointerLeave}
         onContextMenu={(e) => e.preventDefault()}
       />

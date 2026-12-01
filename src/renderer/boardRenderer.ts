@@ -289,7 +289,12 @@ export function renderBoard(
         tile.tileType === 'thin-rhomb' ||
         tile.tileType === 'dart' ||
         tile.tileType === 'ab-rhomb' ||
-        tile.tileType === 'rhomb-1';
+        tile.tileType === 'rhomb-1' ||
+        tile.tileType === 'hat-reflected' ||
+        tile.tileType === 'p1-diamond' ||
+        tile.tileType === 'p1-boat' ||
+        tile.tileType === 'p1-star' ||
+        tile.tileType === 'floret-b';
       ctx.fillStyle = isSecondary && stippleLight ? stippleLight : stippleNormal;
     } else {
       ctx.fillStyle = palette.unrevealedFill(tile.tileType, isHovered, isNeighbor);

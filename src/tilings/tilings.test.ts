@@ -196,4 +196,62 @@ describe('Tiling generators', () => {
     const interior = mesh.tiles.filter((t) => t.edgeNeighbors.length === 4);
     expect(interior.length).toBeGreaterThan(mesh.tiles.length * 0.6);
   });
+
+  it('Rhombitrihexagonal (3.4.6.4) has hexagons (6), squares (4), and triangles (3)', () => {
+    const mesh = getTilingGenerator('rhombitrihexagonal').generate({
+      targetTileCount: 150,
+      aspectRatio: 1.5,
+    });
+    const hexes = mesh.tiles.filter((t) => t.tileType === 'hex');
+    const sqs = mesh.tiles.filter((t) => t.tileType === 'square');
+    const tris = mesh.tiles.filter((t) => t.tileType.startsWith('tri-'));
+    expect(hexes.length).toBeGreaterThan(15);
+    expect(sqs.length).toBeGreaterThan(40);
+    expect(tris.length).toBeGreaterThan(30);
+    expect(hexes.filter((t) => t.edgeNeighbors.length === 6).length).toBeGreaterThan(8);
+    expect(sqs.filter((t) => t.edgeNeighbors.length === 4).length).toBeGreaterThan(20);
+    expect(tris.filter((t) => t.edgeNeighbors.length === 3).length).toBeGreaterThan(15);
+  });
+
+  it('Floret Pentagonal tiles are all pentagons with 5-edge interior tiles', () => {
+    const mesh = getTilingGenerator('floret-pentagonal').generate({
+      targetTileCount: 150,
+      aspectRatio: 1.5,
+    });
+    for (const t of mesh.tiles) {
+      expect(t.vertices.length).toBe(5);
+      expect(t.edgeNeighbors.length).toBeLessThanOrEqual(5);
+    }
+    const interior = mesh.tiles.filter((t) => t.edgeNeighbors.length === 5);
+    expect(interior.length).toBeGreaterThan(mesh.tiles.length * 0.6);
+  });
+
+  it('Penrose P1 contains pentagons plus diamonds/boats/stars with connected adjacency', () => {
+    const mesh = getTilingGenerator('penrose-p1').generate({
+      targetTileCount: 150,
+      aspectRatio: 1.5,
+      seed: 42,
+    });
+    const pents = mesh.tiles.filter((t) => t.tileType === 'p1-pentagon');
+    const others = mesh.tiles.filter((t) => t.tileType !== 'p1-pentagon');
+    expect(pents.length).toBeGreaterThan(60);
+    expect(others.length).toBeGreaterThan(15);
+    const fullPents = pents.filter((t) => t.edgeNeighbors.length >= 4);
+    expect(fullPents.length).toBeGreaterThan(pents.length * 0.65);
+  });
+
+  it('Einstein Hat monotile contains unreflected and reflected hats with rich edge adjacency', () => {
+    const mesh = getTilingGenerator('einstein-hat').generate({
+      targetTileCount: 120,
+      aspectRatio: 1.5,
+      seed: 42,
+    });
+    const normal = mesh.tiles.filter((t) => t.tileType === 'hat');
+    const refl = mesh.tiles.filter((t) => t.tileType === 'hat-reflected');
+    expect(normal.length).toBeGreaterThan(50);
+    expect(refl.length).toBeGreaterThan(5);
+    // Interior hats share edges with 5-7 neighbors
+    const wellConnected = mesh.tiles.filter((t) => t.edgeNeighbors.length >= 5);
+    expect(wellConnected.length).toBeGreaterThan(mesh.tiles.length * 0.5);
+  });
 });

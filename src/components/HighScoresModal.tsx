@@ -111,24 +111,34 @@ export function HighScoresModal({
                 <tr>
                   <th>#</th>
                   <th>Time</th>
+                  <th>3BV / s</th>
                   <th>Player</th>
                   <th>Date</th>
                 </tr>
               </thead>
               <tbody>
-                {scores.map((entry, idx) => (
-                  <tr
-                    key={entry.id}
-                    className={entry.id === highlightEntryId ? 'score-row-highlight' : ''}
-                  >
-                    <td>{idx + 1}</td>
-                    <td className="mono">{formatTimeMs(entry.timeMs)}</td>
-                    <td>{entry.playerName}</td>
-                    <td className="muted">
-                      {new Date(entry.dateIso).toLocaleDateString()}
-                    </td>
-                  </tr>
-                ))}
+                {scores.map((entry, idx) => {
+                  const bbbvPerSec =
+                    entry.bbbv !== undefined && entry.timeMs > 0
+                      ? (entry.bbbv / (entry.timeMs / 1000)).toFixed(2)
+                      : '—';
+                  return (
+                    <tr
+                      key={entry.id}
+                      className={entry.id === highlightEntryId ? 'score-row-highlight' : ''}
+                    >
+                      <td>{idx + 1}</td>
+                      <td className="mono">{formatTimeMs(entry.timeMs)}</td>
+                      <td className="mono muted" title={entry.bbbv ? `3BV: ${entry.bbbv}` : undefined}>
+                        {bbbvPerSec}
+                      </td>
+                      <td>{entry.playerName}</td>
+                      <td className="muted">
+                        {new Date(entry.dateIso).toLocaleDateString()}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           )}

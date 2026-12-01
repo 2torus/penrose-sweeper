@@ -37,6 +37,7 @@ export interface HighScoreEntry {
   readonly timeMs: number;
   readonly dateIso: string;
   readonly playerName: string;
+  readonly bbbv?: number;
 }
 
 type HighScoreStore = Record<string, HighScoreEntry[]>;
@@ -104,6 +105,7 @@ export function recordHighScore(
   key: string,
   timeMs: number,
   playerName: string,
+  bbbv?: number,
 ): { readonly entry: HighScoreEntry; readonly rank: number | null; readonly list: readonly HighScoreEntry[] } {
   const store = loadAllScores();
   const existing = store[key] ?? [];
@@ -112,6 +114,7 @@ export function recordHighScore(
     timeMs,
     dateIso: new Date().toISOString(),
     playerName: playerName.trim() || 'Anonymous',
+    ...(bbbv !== undefined ? { bbbv } : {}),
   };
 
   const merged = [...existing, entry]

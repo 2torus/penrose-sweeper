@@ -10,6 +10,52 @@ export function getNeighbors(
   return adjacencyMode === 'edge' ? tile.edgeNeighbors : tile.vertexNeighbors;
 }
 
+/**
+ * Computes graph-generalized 3BV (Bechtel's Board Benchmark Value):
+ * minimum number of left-clicks required to clear the board without flags
+ * = (# of connected 0-opening components) + (# of non-zero safe tiles not adjacent to any 0-tile).
+ */
+export function compute3BV(
+  mesh: TilingMesh,
+  mines: Uint8Array,
+  adjacentMines: Uint8Array,
+  adjacencyMode: AdjacencyMode,
+): number {
+  const n = mesh.tiles.length;
+  const covered = new Uint8Array(n);
+  let bbbv = 0;
+
+  // 1. Flood-fill each connected component of 0-mine safe tiles and mark its border
+  for (let i = 0; i < n; i++) {
+    if (mines[i] === 1 || adjacentMines[i] !== 0 || covered[i] === 1) continue;
+    bbbv++;
+    const queue: number[] = [i];
+    let head = 0;
+    covered[i] = 1;
+
+    while (head < queue.length) {
+      const curr = queue[head++];
+      const nbs = getNeighbors(mesh, curr, adjacencyMode);
+      for (const nb of nbs) {
+        if (mines[nb] === 1 || covered[nb] === 1) continue;
+        covered[nb] = 1;
+        if (adjacentMines[nb] === 0) {
+          queue.push(nb);
+        }
+      }
+    }
+  }
+
+  // 2. Count all remaining uncovered safe tiles (isolated numbers)
+  for (let i = 0; i < n; i++) {
+    if (mines[i] === 0 && covered[i] === 0) {
+      bbbv++;
+    }
+  }
+
+  return bbbv;
+}
+
 function computeAdjacentMines(
   mesh: TilingMesh,
   mines: Uint8Array,
