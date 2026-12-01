@@ -1,20 +1,41 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#0f172a" />
-  <!-- 5-fold Penrose rhomb star centered at (32, 32) -->
-  <g stroke="#0f172a" stroke-width="1.6" stroke-linejoin="round">
-    <polygon points="32,32 32,16.5 46.7,27.2 46.7,42.7" fill="#3b82f6" />
-    <polygon points="32,32 46.7,27.2 55.8,39.8 41.1,44.5" fill="#f59e0b" />
-    <polygon points="32,32 41.1,44.5 32,57.1 22.9,44.5" fill="#3b82f6" />
-    <polygon points="32,32 22.9,44.5 8.2,39.8 17.3,27.2" fill="#f59e0b" />
-    <polygon points="32,32 17.3,27.2 17.3,11.7 32,16.5" fill="#60a5fa" />
+  <defs><clipPath id="c"><rect width="64" height="64" rx="14" /></clipPath></defs>
+  <g clip-path="url(#c)">
+    <rect width="64" height="64" fill="#0f172a" />
+    <polygon points="39.5,42.4 46.3,21.7 63.9,34.7 57.0,55.3" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-linejoin="round" />
+    <polygon points="0.1,29.3 7.0,8.7 24.5,21.6 17.7,42.3" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2" stroke-linejoin="round" />
+    <polygon points="57.5,-11.7 64.3,-32.4 70.9,-11.6 64.0,9.1" fill="#f59e0b" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round" />
+    <polygon points="81.6,22.0 64.0,9.1 70.9,-11.6 88.5,1.3" fill="#4f86f7" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round" />
+    <polygon points="42.3,8.9 35.7,-11.9 57.5,-11.7 64.0,9.1" fill="#4f86f7" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round" />
+    <polygon points="63.6,76.1 81.3,63.4 98.8,76.4 81.1,89.0" fill="#4f86f7" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round" />
+    <polygon points="57.0,55.3 74.7,42.7 81.3,63.4 63.6,76.1" fill="#4f86f7" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round" />
+    <polygon points="63.9,34.7 46.3,21.7 64.0,9.1 81.6,22.0" fill="#4f86f7" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round" />
+    <polygon points="42.3,8.9 64.0,9.1 46.3,21.7 24.5,21.6" fill="#f59e0b" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round" />
+    <polygon points="63.9,34.7 81.6,22.0 74.7,42.7 57.0,55.3" fill="#f59e0b" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round" />
+    <polygon points="41.8,76.0 24.1,88.6 6.5,75.7 24.3,63.0" fill="#4f86f7" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round" />
+    <polygon points="63.6,76.1 41.8,76.0 35.2,55.2 57.0,55.3" fill="#4f86f7" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round" />
+    <polygon points="17.7,42.3 35.2,55.2 41.8,76.0 24.3,63.0" fill="#f59e0b" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round" />
+    <polygon points="17.7,42.3 24.3,63.0 6.5,75.7 -0.0,54.9" fill="#4f86f7" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round" />
+    <polygon points="18.0,0.8 35.7,-11.9 42.3,8.9 24.5,21.6" fill="#4f86f7" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round" />
+    <polygon points="57.0,55.3 35.2,55.2 17.7,42.3 39.5,42.4" fill="#f59e0b" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round" />
+    <polygon points="-0.0,54.9 6.5,75.7 -15.2,75.6 -21.8,54.8" fill="#4f86f7" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round" />
+    <polygon points="-0.0,54.9 -21.8,54.8 -4.1,42.1 17.7,42.3" fill="#f59e0b" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round" />
+    <polygon points="18.0,0.8 24.5,21.6 7.0,8.7 0.4,-12.1" fill="#f59e0b" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round" />
+    <polygon points="0.1,29.3 17.7,42.3 -4.1,42.1 -21.7,29.2" fill="#f59e0b" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round" />
+    <polygon points="-14.8,8.5 7.0,8.7 0.1,29.3 -21.7,29.2" fill="#4f86f7" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round" />
+    <polygon points="-21.4,-12.3 0.4,-12.1 7.0,8.7 -14.8,8.5" fill="#4f86f7" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round" />
+    <polygon points="18.1,-24.8 35.7,-11.9 18.0,0.8 0.4,-12.1" fill="#4f86f7" stroke="#0f172a" stroke-width="1.4" stroke-linejoin="round" />
+    <polygon points="17.7,42.3 24.5,21.6 46.3,21.7 39.5,42.4" fill="#fca5a5" stroke="#991b1b" stroke-width="1.6" stroke-linejoin="round" />
+    <text x="12.3" y="30.7" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-weight="800" font-size="14.5" fill="#1d4ed8">1</text>
+    <text x="51.7" y="43.7" text-anchor="middle" font-family="Inter, system-ui, -apple-system, sans-serif" font-weight="800" font-size="14.5" fill="#15803d">2</text>
+    <g stroke="#0f172a" stroke-width="2" stroke-linecap="round">
+      <line x1="32" y1="24.2" x2="32" y2="39.8" />
+      <line x1="24.2" y1="32" x2="39.8" y2="32" />
+      <line x1="26.5" y1="26.5" x2="37.5" y2="37.5" />
+      <line x1="37.5" y1="26.5" x2="26.5" y2="37.5" />
+    </g>
+    <circle cx="32" cy="32" r="5.3" fill="#0f172a" />
+    <circle cx="30.2" cy="30.2" r="1.6" fill="#ffffff" />
   </g>
-  <!-- Classic Minesweeper mine at the 5-fold center -->
-  <g stroke="#0f172a" stroke-width="2.8" stroke-linecap="round">
-    <line x1="32" y1="20" x2="32" y2="44" />
-    <line x1="20" y1="32" x2="44" y2="32" />
-    <line x1="23.5" y1="23.5" x2="40.5" y2="40.5" />
-    <line x1="40.5" y1="23.5" x2="23.5" y2="40.5" />
-  </g>
-  <circle cx="32" cy="32" r="8.2" fill="#0f172a" stroke="#ffffff" stroke-width="1.2" />
-  <circle cx="29.3" cy="29.3" r="2.3" fill="#ffffff" />
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="13.25" fill="none" stroke="#0f172a" stroke-width="1.5" />
 </svg>
