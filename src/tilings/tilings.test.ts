@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { getPenroseMatchingArcs } from '../renderer/boardRenderer';
 import { pointInPolygon, signedPolygonArea } from './meshBuilder';
 import { TILING_REGISTRY, getTilingGenerator } from './registry';
 
@@ -300,4 +301,69 @@ describe('Tiling generators', () => {
     expect(hexes.filter((t) => t.edgeNeighbors.length === 6).length).toBeGreaterThan(15);
     expect(sqs.filter((t) => t.edgeNeighbors.length === 4).length).toBeGreaterThan(25);
   });
+
+  for (const tilingId of ['penrose-p3', 'penrose-p2'] as const) {
+    it(`${tilingId} matching-rule arcs meet continuously across every shared edge`, () => {
+      const mesh = getTilingGenerator(tilingId).generate({
+        targetTileCount: 160,
+        aspectRatio: 1.5,
+        seed: 42,
+      });
+
+      const keyPt = (x: number, y: number) => `${Math.round(x * 1e3)},${Math.round(y * 1e3)}`;
+      const edgeMap = new Map<
+        string,
+        Array<{ x: number; y: number; kind: 'red' | 'blue' }[]>
+      >();
+
+      for (const tile of mesh.tiles) {
+        const arcs = getPenroseMatchingArcs(tile);
+        expect(arcs.length).toBe(2);
+        const verts = tile.vertices;
+        for (let i = 0; i < verts.length; i++) {
+          const p = verts[i];
+          const q = verts[(i + 1) % verts.length];
+          const kp = keyPt(p.x, p.y);
+          const kq = keyPt(q.x, q.y);
+          const ek = kp < kq ? `${kp}|${kq}` : `${kq}|${kp}`;
+
+          // Find all intersections of this tile's arcs with segment p-q
+          const hits: Array<{ x: number; y: number; kind: 'red' | 'blue' }> = [];
+          const dx = q.x - p.x;
+          const dy = q.y - p.y;
+          const len2 = dx * dx + dy * dy;
+          for (const arc of arcs) {
+            const fx = p.x - arc.center.x;
+            const fy = p.y - arc.center.y;
+            const b = 2 * (fx * dx + fy * dy);
+            const c = fx * fx + fy * fy - arc.radius * arc.radius;
+            const disc = b * b - 4 * len2 * c;
+            if (disc < -1e-6) continue;
+            const sd = Math.sqrt(Math.max(0, disc));
+            for (const sgn of [-1, 1]) {
+              const t = (-b + sgn * sd) / (2 * len2);
+              if (t > 1e-4 && t < 1 - 1e-4) {
+                hits.push({ x: p.x + t * dx, y: p.y + t * dy, kind: arc.kind });
+              }
+            }
+          }
+          const list = edgeMap.get(ek);
+          if (list) list.push(hits);
+          else edgeMap.set(ek, [hits]);
+        }
+      }
+
+      let sharedChecked = 0;
+      for (const sides of edgeMap.values()) {
+        if (sides.length !== 2) continue;
+        sharedChecked++;
+        const [a, b] = sides;
+        expect(a.length).toBe(1);
+        expect(b.length).toBe(1);
+        expect(a[0].kind).toBe(b[0].kind);
+        expect(Math.hypot(a[0].x - b[0].x, a[0].y - b[0].y)).toBeLessThan(1e-3);
+      }
+      expect(sharedChecked).toBeGreaterThan(200);
+    });
+  }
 });

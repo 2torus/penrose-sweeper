@@ -319,33 +319,47 @@ function drawWrongFlagCross(
   ctx.restore();
 }
 
+export interface PenroseArcSpec {
+  readonly center: { readonly x: number; readonly y: number };
+  readonly radius: number;
+  readonly kind: 'red' | 'blue';
+}
+
 /**
- * Draws classic Penrose matching-rule circular arcs clipped to each Penrose P2/P3 tile.
- * Arc centers and radii are derived directly from each tile's exact vertex angles so
- * red and blue ribbons flow continuously across valid aperiodic Penrose joins.
+ * Computes the exact Penrose P2 / P3 matching-rule circular arcs for a tile.
+ * Across every valid shared edge, arcs of the same color meet at identical points.
  */
-function drawPenroseMatchingArcs(
-  ctx: CanvasRenderingContext2D,
-  tile: Tile,
-  scale: number,
-  isDark: boolean,
-): void {
+export function getPenroseMatchingArcs(tile: Tile): readonly PenroseArcSpec[] {
   const tt = tile.tileType;
   if (tt !== 'thick-rhomb' && tt !== 'thin-rhomb' && tt !== 'kite' && tt !== 'dart') {
-    return;
+    return [];
   }
   const verts = tile.vertices;
-  if (verts.length !== 4) return;
+  if (verts.length !== 4) return [];
 
-  const redColor = isDark ? 'rgba(248, 113, 113, 0.55)' : 'rgba(220, 38, 38, 0.48)';
-  const blueColor = isDark ? 'rgba(96, 165, 250, 0.55)' : 'rgba(37, 99, 235, 0.48)';
+  const PHI = 1.618033988749895;
 
-  ctx.save();
-  tracePolygon(ctx, tile);
-  ctx.clip();
-  ctx.lineWidth = Math.max(1.2, Math.min(2.2, scale * 0.045)) / scale;
+  if (tt === 'thick-rhomb') {
+    // penroseP3 preserves vertices[0] = B (72°, red/a-b side) and vertices[2] = C (72°, blue/a-c side)
+    const edge = Math.hypot(verts[1].x - verts[0].x, verts[1].y - verts[0].y);
+    return [
+      { center: verts[0], radius: edge * 0.65, kind: 'red' },
+      { center: verts[2], radius: edge * 0.22, kind: 'blue' },
+    ];
+  }
 
-  // Compute interior angles and adjacent edge lengths at all 4 vertices
+  if (tt === 'thin-rhomb') {
+    // penroseP3 preserves vertices[0] = B (144°, red/a-b side) and vertices[2] = C (144°, blue/a-c side).
+    // Across a shared thick-thin a-b edge, B_thick = A_thin and A_thick = B_thin, so r_thin_red = 1 - r_thick_red.
+    // Across a shared thick-thin a-c edge, C_thick = C_thin, so r_thin_blue = r_thick_blue.
+    const edge = Math.hypot(verts[1].x - verts[0].x, verts[1].y - verts[0].y);
+    return [
+      { center: verts[0], radius: edge * 0.35, kind: 'red' },
+      { center: verts[2], radius: edge * 0.22, kind: 'blue' },
+    ];
+  }
+
+  // Penrose P2 (Kite & Dart): identify tail/reflex (largest interior angle) and opposite apex
   const angles: number[] = [];
   const edgeLens: number[] = [];
   for (let i = 0; i < 4; i++) {
@@ -356,8 +370,7 @@ function drawPenroseMatchingArcs(
     const v1y = prev.y - curr.y;
     const v2x = next.x - curr.x;
     const v2y = next.y - curr.y;
-    const l2 = Math.hypot(v2x, v2y);
-    edgeLens.push(l2);
+    edgeLens.push(Math.hypot(v2x, v2y));
     const cross = v2x * v1y - v2y * v1x;
     const dot = v1x * v2x + v1y * v2y;
     let ang = Math.atan2(cross, dot);
@@ -365,54 +378,54 @@ function drawPenroseMatchingArcs(
     angles.push(ang);
   }
 
-  const drawArcAt = (idx: number, radius: number, color: string) => {
-    const c = verts[idx];
-    ctx.strokeStyle = color;
-    ctx.beginPath();
-    ctx.arc(c.x, c.y, radius, 0, Math.PI * 2);
-    ctx.stroke();
-  };
-
-  const PHI = 1.618033988749895;
+  let maxIdx = 0;
+  for (let i = 1; i < 4; i++) {
+    if (angles[i] > angles[maxIdx]) maxIdx = i;
+  }
+  const apexIdx = (maxIdx + 2) % 4;
+  const shortEdge = Math.min(...edgeLens);
+  const longEdge = Math.max(...edgeLens);
 
   if (tt === 'kite') {
-    // 144° tail is the largest interior angle (~2.51 rad); opposite vertex is 72° apex
-    let tailIdx = 0;
-    for (let i = 1; i < 4; i++) {
-      if (angles[i] > angles[tailIdx]) tailIdx = i;
-    }
-    const apexIdx = (tailIdx + 2) % 4;
-    const shortEdge = Math.min(...edgeLens);
-    const longEdge = Math.max(...edgeLens);
-    drawArcAt(tailIdx, shortEdge * (1 / PHI), redColor);
-    drawArcAt(apexIdx, longEdge * (1 / (PHI * PHI)), blueColor);
-  } else if (tt === 'dart') {
-    // 216° reflex vertex is the largest interior angle (~3.77 rad); opposite vertex is 72° apex
-    let reflexIdx = 0;
-    for (let i = 1; i < 4; i++) {
-      if (angles[i] > angles[reflexIdx]) reflexIdx = i;
-    }
-    const apexIdx = (reflexIdx + 2) % 4;
-    const shortEdge = Math.min(...edgeLens);
-    const longEdge = Math.max(...edgeLens);
-    drawArcAt(reflexIdx, shortEdge * (1 - 1 / PHI), redColor);
-    drawArcAt(apexIdx, longEdge * (1 / PHI), blueColor);
-  } else if (tt === 'thick-rhomb') {
-    // 72° corners (~1.26 rad) get golden arcs
-    const edge = edgeLens[0];
-    const acute = [0, 1, 2, 3].filter((i) => angles[i] < Math.PI / 2);
-    if (acute.length === 2) {
-      drawArcAt(acute[0], edge * (1 / (PHI * PHI)), redColor);
-      drawArcAt(acute[1], edge * (1 / PHI), blueColor);
-    }
-  } else if (tt === 'thin-rhomb') {
-    // 144° obtuse corners (~2.51 rad) get golden arcs
-    const edge = edgeLens[0];
-    const obtuse = [0, 1, 2, 3].filter((i) => angles[i] > Math.PI / 2);
-    if (obtuse.length === 2) {
-      drawArcAt(obtuse[0], edge * (1 / (PHI * PHI)), redColor);
-      drawArcAt(obtuse[1], edge * (1 / (PHI * PHI)), blueColor);
-    }
+    return [
+      { center: verts[maxIdx], radius: shortEdge * (1 / PHI), kind: 'red' },
+      { center: verts[apexIdx], radius: longEdge * (1 / (PHI * PHI)), kind: 'blue' },
+    ];
+  }
+
+  // dart
+  return [
+    { center: verts[maxIdx], radius: shortEdge * (1 - 1 / PHI), kind: 'red' },
+    { center: verts[apexIdx], radius: longEdge * (1 / PHI), kind: 'blue' },
+  ];
+}
+
+/**
+ * Draws classic Penrose matching-rule circular arcs clipped to each Penrose P2/P3 tile.
+ * Red and blue ribbons flow continuously across every valid aperiodic Penrose join.
+ */
+function drawPenroseMatchingArcs(
+  ctx: CanvasRenderingContext2D,
+  tile: Tile,
+  scale: number,
+  isDark: boolean,
+): void {
+  const arcs = getPenroseMatchingArcs(tile);
+  if (arcs.length === 0) return;
+
+  const redColor = isDark ? 'rgba(248, 113, 113, 0.55)' : 'rgba(220, 38, 38, 0.48)';
+  const blueColor = isDark ? 'rgba(96, 165, 250, 0.55)' : 'rgba(37, 99, 235, 0.48)';
+
+  ctx.save();
+  tracePolygon(ctx, tile);
+  ctx.clip();
+  ctx.lineWidth = Math.max(1.2, Math.min(2.2, scale * 0.045)) / scale;
+
+  for (const arc of arcs) {
+    ctx.strokeStyle = arc.kind === 'red' ? redColor : blueColor;
+    ctx.beginPath();
+    ctx.arc(arc.center.x, arc.center.y, arc.radius, 0, Math.PI * 2);
+    ctx.stroke();
   }
 
   ctx.restore();

@@ -92,9 +92,16 @@ function glueRhombHalves(triangles: readonly P3Triangle[]): RawTile[] {
   for (const group of byBase.values()) {
     if (group.length === 2) {
       const [t1, t2] = group;
+      // Ensure CCW winding while ALWAYS keeping vertices[0] = B and vertices[2] = C,
+      // which preserves the exact Penrose P3 matching-rule orientation through buildMesh.
+      const cross =
+        (t1.a.x - t1.b.x) * (t1.c.y - t1.b.y) -
+        (t1.a.y - t1.b.y) * (t1.c.x - t1.b.x);
+      const vertices =
+        cross >= 0 ? [t1.b, t1.a, t1.c, t2.a] : [t1.b, t2.a, t1.c, t1.a];
       tiles.push({
         tileType: t1.kind === 'thick' ? 'thick-rhomb' : 'thin-rhomb',
-        vertices: [t1.b, t1.a, t1.c, t2.a],
+        vertices,
       });
     }
   }
