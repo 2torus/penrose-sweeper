@@ -219,3 +219,18 @@ Should Stage 4 include hyperbolic Poincaré disk tilings or stay focused on Eucl
 - Implemented the tiling-agnostic **No-Guess** pure-deduction solver (`src/game/solver.ts`) with single-cell, coupled-subset, and global mine-count reasoning as a 4th first-click mode in Settings.
 - Added optional **Penrose Matching-Rule Arcs** overlay (P2 Kites & Darts, P3 Rhombs) and **Retro Web Audio SFX** synthesizer (`src/audio/sfx.ts`), both toggleable in Settings (off by default).
 - Verified with 79/79 passing Vitest unit tests and clean `tsc -b && vite build`.
+
+---
+
+## Q12 — Scaling the Tiling Picker & Stage 5 Tiling Library
+How should the tiling picker scale to ~30 tilings, and which additional Euclidean tilings should be added in Stage 5?
+
+## D12 — Colorful Visual Tiling Gallery Modal + 12 New Tilings (30 Total)
+*Refs: Q12, C17*
+- Upgrade `TilingPicker` to a **Visual Tiling Gallery Modal** with category tabs (`All`, `Aperiodic`, `Regular`, `Archimedean`, `Laves Duals`, `Organic & Architectural`), instant search, Random picker, and **colorful per-tile-type SVG previews**.
+- Add **+12 new tilings** (30 total): complete all 11 Regular + Archimedean tilings (`Elongated Triangular`, `Snub Trihexagonal`), complete all 8 Laves duals (`Deltoidal Trihexagonal`, `Kisrhombille`, `Tetrakis Square`, `Prismatic Pentagonal`, `Triakis Triangular`), plus `Conway–Radin Pinwheel`, `Chair (L-Tromino)`, `Voronoi (Lloyd-Relaxed)`, `Star-and-Cross`, and `Herringbone`.
+
+## C18 — Shared Dual-Mesh Helper & Richer Tiling Categories
+*Refs: D12*
+- Add a shared `buildDualTiles(primalTiles, expectedDegree, classify)` helper in `meshBuilder.ts` so all Laves dual tilings are derived with 100% geometric exactness from their Archimedean primals.
+- Expand `TilingCategory` to `'aperiodic' | 'regular' | 'archimedean' | 'laves' | 'organic'` so `TilingPicker` categorizes every tiling cleanly with zero hardcoded ID lists.
