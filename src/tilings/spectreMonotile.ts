@@ -220,7 +220,7 @@ export const spectreMonotileTiling: TilingGenerator = {
   id: 'spectre-monotile',
   name: 'Chiral "Spectre" Monotile',
   shortName: 'Spectre',
-  category: 'penrose',
+  category: 'aperiodic',
   description: '2023 chiral aperiodic monotile (14-sided Tile(1,1)) with zero mirror reflections.',
   defaultAdjacency: 'vertex',
   hasDistinctAdjacency: true,

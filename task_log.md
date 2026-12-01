@@ -234,3 +234,12 @@ How should the tiling picker scale to ~30 tilings, and which additional Euclidea
 *Refs: D12*
 - Add a shared `buildDualTiles(primalTiles, expectedDegree, classify)` helper in `meshBuilder.ts` so all Laves dual tilings are derived with 100% geometric exactness from their Archimedean primals.
 - Expand `TilingCategory` to `'aperiodic' | 'regular' | 'archimedean' | 'laves' | 'organic'` so `TilingPicker` categorizes every tiling cleanly with zero hardcoded ID lists.
+
+---
+
+## C19 — Stage 5 Implemented and Verified (30 Euclidean Tilings + Colorful Gallery)
+*Refs: D12, C18*
+- Completed all 11 Regular + Archimedean tilings (`Elongated Triangular 3.3.3.4.4`, `Snub Trihexagonal 3.3.3.3.6`) and all 8 Laves dual tilings (`Deltoidal Trihexagonal`, `Kisrhombille`, `Tetrakis Square`, `Prismatic Pentagonal`, `Triakis Triangular`) via the shared `buildDualTiles` helper.
+- Added `Conway–Radin Pinwheel`, `Chair (L-Tromino)`, `Voronoi (Lloyd-Relaxed Organic)`, `Star & Cross (Islamic)`, and `Herringbone Parquet` — bringing the library to **30 Euclidean tilings**.
+- Upgraded `TilingPicker` to the **Visual Tiling Gallery Modal** with category tabs, instant search, `🎲 Random` picker, and vibrant color-coded SVG thumbnails.
+- Verified with 115/115 passing Vitest unit tests and clean `tsc -b && vite build`.

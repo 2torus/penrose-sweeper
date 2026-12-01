@@ -104,7 +104,7 @@ export const snubSquareTiling: TilingGenerator = {
   id: 'snub-square',
   name: 'Snub Square',
   shortName: 'Snub Square',
-  category: 'other',
+  category: 'archimedean',
   description: 'Archimedean 3.3.4.3.4 tiling of squares and equilateral triangles.',
   defaultAdjacency: 'vertex',
   hasDistinctAdjacency: true,

@@ -240,7 +240,7 @@ export const penroseP1Tiling: TilingGenerator = {
   id: 'penrose-p1',
   name: 'Penrose P1 (Pentagons & Stars)',
   shortName: 'Penrose P1',
-  category: 'penrose',
+  category: 'aperiodic',
   description: 'Roger Penrose’s original 1974 aperiodic tiling of pentagons, stars, boats, and diamonds.',
   defaultAdjacency: 'vertex',
   hasDistinctAdjacency: true,

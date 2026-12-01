@@ -7,7 +7,7 @@ export const rhombilleTiling: TilingGenerator = {
   id: 'rhombille',
   name: 'Rhombille (Tumbling Blocks)',
   shortName: 'Rhombille',
-  category: 'other',
+  category: 'laves',
   description: 'Laves dual of Trihexagonal: 60°/120° rhombs forming a 3D tumbling-blocks lattice.',
   defaultAdjacency: 'vertex',
   hasDistinctAdjacency: true,

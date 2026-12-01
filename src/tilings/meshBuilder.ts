@@ -125,6 +125,52 @@ export function computeBBox(points: readonly Point[]): BoundingBox {
 }
 
 /**
+ * Builds the exact geometric dual of a primal tiling: every interior vertex of degree
+ * `expectedDegree` becomes a dual polygon whose vertices are the centroids of the
+ * incident primal faces ordered counter-clockwise.
+ */
+export function buildDualTiles(
+  primalTiles: readonly RawTile[],
+  expectedDegree: number,
+  classify?: (center: Point, vertices: readonly Point[], index: number) => string,
+): RawTile[] {
+  const scale = 1e4;
+  const keyOf = (p: Point) => `${Math.round(p.x * scale)},${Math.round(p.y * scale)}`;
+
+  const vertexPos = new Map<string, Point>();
+  const vertexFaceCentroids = new Map<string, Point[]>();
+
+  for (const face of primalTiles) {
+    const centroid = polygonCentroid(face.vertices);
+    for (const v of face.vertices) {
+      const k = keyOf(v);
+      if (!vertexPos.has(k)) {
+        vertexPos.set(k, v);
+        vertexFaceCentroids.set(k, [centroid]);
+      } else {
+        vertexFaceCentroids.get(k)!.push(centroid);
+      }
+    }
+  }
+
+  const dualTiles: RawTile[] = [];
+  let idx = 0;
+  for (const [k, centroids] of vertexFaceCentroids.entries()) {
+    if (centroids.length !== expectedDegree) continue;
+    const center = vertexPos.get(k)!;
+    const sorted = [...centroids].sort(
+      (a, b) =>
+        Math.atan2(a.y - center.y, a.x - center.x) -
+        Math.atan2(b.y - center.y, b.x - center.x),
+    );
+    const tileType = classify ? classify(center, sorted, idx) : 'dual';
+    dualTiles.push({ tileType, vertices: sorted });
+    idx++;
+  }
+  return dualTiles;
+}
+
+/**
  * Crops a set of whole tiles to those whose centroids fall inside a target rectangle
  * centered at (centerX, centerY), sized to approximately match targetTileCount.
  */

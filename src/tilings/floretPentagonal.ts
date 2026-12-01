@@ -31,7 +31,7 @@ export const floretPentagonalTiling: TilingGenerator = {
   id: 'floret-pentagonal',
   name: 'Floret Pentagonal',
   shortName: 'Floret',
-  category: 'other',
+  category: 'laves',
   description: '6-fold floral Laves tiling of 60°/120° pentagons (dual of Snub Trihexagonal).',
   defaultAdjacency: 'vertex',
   hasDistinctAdjacency: true,

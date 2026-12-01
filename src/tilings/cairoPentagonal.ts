@@ -12,7 +12,7 @@ export const cairoPentagonalTiling: TilingGenerator = {
   id: 'cairo-pentagonal',
   name: 'Cairo Pentagonal',
   shortName: 'Cairo',
-  category: 'other',
+  category: 'laves',
   description: 'Iconic 5-sided Laves tiling (exact dual of Snub Square; 5 edge neighbors).',
   defaultAdjacency: 'vertex',
   hasDistinctAdjacency: true,

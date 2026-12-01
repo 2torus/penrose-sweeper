@@ -97,7 +97,7 @@ export const penroseP2Tiling: TilingGenerator = {
   id: 'penrose-p2',
   name: 'Penrose P2 (Kites & Darts)',
   shortName: 'Penrose P2',
-  category: 'penrose',
+  category: 'aperiodic',
   description: 'Aperiodic Penrose P2 tiling of convex kites and concave darts.',
   defaultAdjacency: 'vertex',
   hasDistinctAdjacency: true,

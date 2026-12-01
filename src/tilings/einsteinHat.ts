@@ -427,7 +427,7 @@ export const einsteinHatTiling: TilingGenerator = {
   id: 'einstein-hat',
   name: 'Einstein "Hat" Monotile',
   shortName: 'Hat Monotile',
-  category: 'penrose',
+  category: 'aperiodic',
   description: '2023 aperiodic monotile ("Einstein" 13-sided polykite) with rare reflected anti-hats.',
   defaultAdjacency: 'vertex',
   hasDistinctAdjacency: true,

@@ -29,7 +29,7 @@ export const ammannBeenkerTiling: TilingGenerator = {
   id: 'ammann-beenker',
   name: 'Ammann–Beenker (Octagonal)',
   shortName: 'Ammann–Beenker',
-  category: 'other',
+  category: 'aperiodic',
   description: 'Aperiodic 8-fold octagonal tiling of squares and 45°/135° rhombs.',
   defaultAdjacency: 'vertex',
   hasDistinctAdjacency: true,

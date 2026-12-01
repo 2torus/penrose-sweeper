@@ -44,11 +44,18 @@ export interface TilingGenerateOptions {
   readonly seed?: number;
 }
 
+export type TilingCategory =
+  | 'aperiodic'
+  | 'regular'
+  | 'archimedean'
+  | 'laves'
+  | 'organic';
+
 export interface TilingGenerator {
   readonly id: string;
   readonly name: string;
   readonly shortName: string;
-  readonly category: 'regular' | 'penrose' | 'other';
+  readonly category: TilingCategory;
   readonly description: string;
   readonly defaultAdjacency: AdjacencyMode;
   readonly hasDistinctAdjacency: boolean;

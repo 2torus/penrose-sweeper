@@ -77,6 +77,12 @@ function tileShadeBucket(tileType: string): 0 | 1 | 2 {
     case 'dodecagon':
     case 'p1-pentagon':
     case 'floret-a':
+    case 'pinwheel-0':
+    case 'chair-0':
+    case 'voronoi-0':
+    case 'islamic-cross':
+    case 'herringbone-h':
+    case 'laves-0':
       return 0;
     case 'thin-rhomb':
     case 'dart':
@@ -89,10 +95,23 @@ function tileShadeBucket(tileType: string): 0 | 1 | 2 {
     case 'spectre-mystic':
     case 'p1-diamond':
     case 'floret-b':
+    case 'pinwheel-1':
+    case 'pinwheel-3':
+    case 'chair-1':
+    case 'chair-3':
+    case 'voronoi-1':
+    case 'voronoi-3':
+    case 'islamic-star':
+    case 'herringbone-v':
+    case 'laves-1':
       return 1;
     case 'rhomb-2':
     case 'p1-boat':
     case 'p1-star':
+    case 'pinwheel-2':
+    case 'chair-2':
+    case 'voronoi-2':
+    case 'laves-2':
       return 2;
     default:
       return 0;

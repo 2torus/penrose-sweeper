@@ -8,7 +8,7 @@ export const trihexagonalTiling: TilingGenerator = {
   id: 'trihexagonal',
   name: 'Trihexagonal (Kagome)',
   shortName: 'Kagome',
-  category: 'other',
+  category: 'archimedean',
   description: 'Archimedean 3.6.3.6 tiling of regular hexagons and equilateral triangles.',
   defaultAdjacency: 'vertex',
   hasDistinctAdjacency: true,

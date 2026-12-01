@@ -115,7 +115,7 @@ export const penroseP3Tiling: TilingGenerator = {
   id: 'penrose-p3',
   name: 'Penrose P3 (Rhombs)',
   shortName: 'Penrose P3',
-  category: 'penrose',
+  category: 'aperiodic',
   description: 'Aperiodic Penrose P3 tiling of thick (72°/108°) and thin (36°/144°) rhombs.',
   defaultAdjacency: 'vertex',
   hasDistinctAdjacency: true,
