@@ -1,0 +1,108 @@
+# Penrose Sweeper — Task Log
+
+Format: Each section is numbered by type — `Q#` (Question), `D#` (Decision), or `C#` (Consequence) — so entries can be cross-referenced.
+
+---
+
+## Q1 — Neighbor / Adjacency Rule Across Tilings
+How should neighboring tiles be defined for non-square tilings (e.g., triangles have 3 edge-neighbors vs. 12 vertex-neighbors as in Xbomb; Penrose tiles have 4 edge-neighbors vs. ~8–14 vertex-neighbors)?
+
+## D1 — Per-Tiling Default with Player Toggle
+*Refs: Q1*
+Use a per-tiling default (vertex-sharing for Square [8], Triangular [12], Hexagonal [6], and Penrose P3/P2) and provide a player toggle between **Vertex-sharing** and **Edge-sharing** whenever the two differ.
+
+## C1 — Dual Adjacency Graphs & High-Score Partitioning
+*Refs: D1*
+- Every generated tiling mesh must compute both edge-sharing and vertex-sharing neighbor lists for every tile.
+- High-score leaderboards must be keyed by adjacency mode in addition to tiling and difficulty.
+
+---
+
+## Q2 — Penrose Variants, Stage 1 Tiling Scope & Future Tilings
+Which Penrose tilings (P2 Kites & Darts, P3 Rhombs, P1 Pentagons) and regular tilings should be included in Stage 1, and what other tilings should be targeted on the roadmap?
+
+## D2 — Stage 1 Includes 3 Regular + Both Penrose P3 & P2; Roadmap Open to Many Tilings
+*Refs: Q2*
+- **Stage 1:** Square, Triangular, Hexagonal, Penrose P3 (Thick & Thin Rhombs), and Penrose P2 (Kites & Darts).
+- **Roadmap:** Support as many tilings as possible (Cairo pentagonal, Archimedean/semi-regular, Ammann–Beenker, Hat/Spectre monotile, Penrose P1, etc.).
+
+## C2 — Pluggable `TilingGenerator` Architecture
+*Refs: D2*
+All game logic, hit-testing, and rendering must operate on a completely tiling-agnostic `TilingMesh` representation (polygons, centroids, tile types, adjacency graphs) so new tilings can be added as self-contained generator modules registered in a central tiling registry.
+
+---
+
+## Q3 — Fitting Tilings into a Rectangular Space
+When cropping a tiling to fit a rectangular board, should boundary tiles be kept whole (centroid inside rectangle or all vertices inside rectangle), hard-clipped at the border, or surrounded by decorative clipped border tiles?
+
+## D3 — Whole Tiles Whose Centroids Fall Inside the Target Rectangle
+*Refs: Q3*
+Generate a tiling patch large enough to cover the target rectangle and retain every whole tile whose centroid lies inside the rectangle.
+
+## C3 — Clean Playable Geometry & Viewport Framing
+*Refs: D3*
+- Every playable tile retains its exact mathematical polygon shape (critical for Penrose kites, darts, and rhombs).
+- The renderer computes the tight bounding box of retained tile vertices to center and fit the board neatly inside the rectangular canvas viewport.
+
+---
+
+## Q4 — Controls, First-Click Behavior, Difficulty & Touch Support
+What should the defaults and options be for mouse/touch controls, first-click mine safety, difficulty presets, and mobile support?
+
+## D4 — Classic Controls, Pure Random First-Click Default, Presets + Custom, Touch Toggle
+*Refs: Q4*
+- **Controls:** Left-click reveal, right-click flag (`empty → flag → empty`, optional `?` mark setting), middle-click or clicking a satisfied revealed number for chord reveal, plus a simple Reveal/Flag mode toggle button for touch users.
+- **First click:** **Pure random** by default (authentic Xbomb behavior), with settings to switch to `Safe first click` or `Guaranteed opening`.
+- **Difficulty:** 3 presets (Beginner, Intermediate, Expert) calibrated across tilings + Custom mode.
+
+## C4 — Mine Placement Timing & Settings Persistence
+*Refs: D4*
+- Mines can be placed immediately on board creation in `Pure random` mode, or deferred until the first reveal in `Safe first click` / `Guaranteed opening` modes.
+- User settings (adjacency mode, `?` marks, first-click mode) should persist in `localStorage`.
+
+---
+
+## Q5 — Tech Stack, Rendering, Visual Style & Deployment
+What framework, rendering technology, visual aesthetic, and hosting setup should be used?
+
+## D5 — TypeScript + Vite + React, HTML5 Canvas (2D), Clean Geometric Theme, GitHub Pages
+*Refs: Q5*
+- **Stack:** TypeScript + Vite + React (+ Vitest for unit tests).
+- **Renderer:** HTML5 Canvas (2D) with HiDPI scaling, pan/zoom, and point-in-polygon hit-testing.
+- **Visual Style:** Clean geometric / mathematical theme in Stage 1 (subtle tile-type color distinction for Penrose tiles, classic Minesweeper number colors); Retro X11/Xbomb theme deferred to a later stage.
+- **Deployment:** GitHub Pages via `.github/workflows/deploy.yml` and relative base path (`./`).
+
+## C5 — Spatial Indexing & Clean Separation of Concerns
+*Refs: D5*
+- Separate pure TypeScript core modules (`src/tilings/`, `src/game/`, `src/storage/`) from React UI (`src/components/`) and Canvas rendering (`src/renderer/`), enabling fast Vitest unit tests without DOM dependencies.
+- Use a lightweight spatial lookup (bounding-box check + point-in-polygon) on Canvas for instant hover/click hit-testing even on large custom boards.
+
+---
+
+## Q6 — High Scores Schema & Project Workflow Conventions
+How should high scores be structured in `localStorage`, how should `task_log.md` be numbered, and what git co-author byline should be used?
+
+## D6 — Top 10 Per Mode, Typed Sequential Task Log IDs, Co-Author Byline
+*Refs: Q6*
+- **High scores:** Top 10 fastest win times per `(tiling, difficulty preset, adjacency mode)` storing time, date, and optional player name.
+- **`task_log.md`:** Typed sequential IDs (`Q#`, `D#`, `C#`) with cross-references.
+- **Git commits:** Committed under user's name with `Co-authored-by: Antigravity (Gemini 4 Neon) <noreply@google.com>`.
+
+## C6 — Requirements-First Commit Discipline
+*Refs: D6*
+Before committing any Stage 1 code, we first verify agreement on the updated `requirements.md` and Stage 1 plan, then commit `requirements.md` and `task_log.md` as the requirements baseline commit.
+
+---
+
+## Q7 — Frontend Alternatives: HTMX and WebAssembly (WASM)
+Should we consider HTMX for the UI layer or WebAssembly (e.g., Rust + `wasm-pack`) for the tiling and game engine?
+
+## D7 — Stick with React + TypeScript + Canvas 2D for Stage 1
+*Refs: Q7, D5*
+- **HTMX rejected:** HTMX is server-driven (HTTP HTML fragment swaps), whereas Penrose Sweeper is a 100% client-side static site on GitHub Pages requiring instant local interactivity.
+- **WASM deferred:** Pure TypeScript generates 500–2,000+ tile Penrose boards in <10 ms and keeps build/CI simple for Stage 1. Keep the tiling/game engine behind a clean interface so a Rust/WASM module can be dropped in later if needed (e.g., for a No-Guess SAT solver or massive boards).
+- **Styling:** Plain CSS / CSS Modules with CSS Custom Properties (`--var`) to make future theming (Modern Geometric + Retro X11/Xbomb) clean and lightweight.
+
+## C7 — Ready for Stage 1 Requirements Commit
+*Refs: D7, C6*
+All Stage 1 architecture, gameplay, and process choices are finalized. Next step upon user sign-off: commit `requirements.md` and `task_log.md`, then implement Stage 1.
