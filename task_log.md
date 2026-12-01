@@ -243,3 +243,16 @@ How should the tiling picker scale to ~30 tilings, and which additional Euclidea
 - Added `Conway–Radin Pinwheel`, `Chair (L-Tromino)`, `Voronoi (Lloyd-Relaxed Organic)`, `Star & Cross (Islamic)`, and `Herringbone Parquet` — bringing the library to **30 Euclidean tilings**.
 - Upgraded `TilingPicker` to the **Visual Tiling Gallery Modal** with category tabs, instant search, `🎲 Random` picker, and vibrant color-coded SVG thumbnails.
 - Verified with 115/115 passing Vitest unit tests and clean `tsc -b && vite build`.
+
+---
+
+## Q13 — Keep or Defer the Organic & Architectural Category?
+Should the `Organic & Architectural` tab (Voronoi, Star & Cross, Herringbone) stay in the Stage 5 gallery or be deferred for later?
+
+## D13 — Remove Organic & Architectural Category for Now (27 Mathematical Tilings)
+*Refs: Q13, D12*
+Remove the `Organic & Architectural` tab and its 3 tilings from the active registry and gallery (preserving them in git history `afc5705` for easy re-addition later) so Penrose Sweeper stays focused on the 27 classical mathematical tilings (`Aperiodic`, `Regular`, `Archimedean`, `Laves Duals`).
+
+## C20 — Safe `localStorage` Fallback for Removed Tiling IDs
+*Refs: D13*
+Ensure `loadSettings()` / `getTilingGenerator()` gracefully falls back to `penrose-p3` if a player's saved `localStorage` pointed to a removed tiling ID.

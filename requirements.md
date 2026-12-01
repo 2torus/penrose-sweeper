@@ -127,11 +127,11 @@ Penrose Sweeper stays focused on Euclidean tilings (hyperbolic Poincaré disk de
 
 ### 1. Visual Tiling Gallery Modal with Colorful Previews
 - Replace the compact dropdown with a full **Visual Tiling Gallery Modal** supporting:
-  - Category tabs: `All`, `Aperiodic`, `Regular (3)`, `Archimedean (8)`, `Laves Duals (8)`, `Organic & Architectural`
+  - Category tabs: `All`, `Aperiodic (8)`, `Regular (3)`, `Archimedean (8)`, `Laves Duals (8)`
   - Instant search/filter box and a **Random Tiling** picker
   - **Colorful live SVG previews** assigning distinct, harmonious colors per tile shape/orientation so every tiling's geometry pops in the gallery.
 
-### 2. +12 New Euclidean Tilings (30 Total)
+### 2. +9 New Mathematical Euclidean Tilings (27 Total)
 - **Complete All 11 Regular + Archimedean Tilings (+2):**
   - **Elongated Triangular (`3.3.3.4.4`)**
   - **Snub Trihexagonal (`3.3.3.3.6`)**
@@ -144,13 +144,10 @@ Penrose Sweeper stays focused on Euclidean tilings (hyperbolic Poincaré disk de
 - **Aperiodic & Substitution (+2):**
   - **Conway–Radin Pinwheel** — `1 : 2 : √5` right triangles in infinitely many orientations
   - **Chair (L-Tromino)** — classic non-periodic L-tromino substitution tiling
-- **Organic & Architectural (+3):**
-  - **Voronoi (Lloyd-Relaxed Organic)** — seeded organic cellular stained-glass board
-  - **Star-and-Cross (Islamic Tilework)** — 8-pointed stars interlocking with crosses
-  - **Herringbone** — classic architectural parquet rectangles
 
 ---
 
 ## Future Stages (Roadmap)
 - **GitHub Pages Live Deployment:** Publish repo and activate GitHub Pages workflow.
+- **Organic & Architectural Tilings (Deferred):** Voronoi (Lloyd-Relaxed), Islamic Star & Cross, Herringbone Parquet.
 - **Separate Hyperbolic App:** Potential future companion app for Poincaré disk tilings (`{7,3}`, `{5,4}`, `{4,5}`).
