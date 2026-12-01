@@ -106,3 +106,11 @@ Should we consider HTMX for the UI layer or WebAssembly (e.g., Rust + `wasm-pack
 ## C7 — Ready for Stage 1 Requirements Commit
 *Refs: D7, C6*
 All Stage 1 architecture, gameplay, and process choices are finalized. Next step upon user sign-off: commit `requirements.md` and `task_log.md`, then implement Stage 1.
+
+---
+
+## C8 — Stage 1 Implemented and Verified
+*Refs: D1, D2, D3, D4, D5, D6, D7*
+- Implemented the pluggable `TilingGenerator` architecture and all 5 Stage 1 tilings (Square, Triangular, Hexagonal, Penrose P3 Thick & Thin Rhombs, and Penrose P2 Kites & Darts derived via Conway's exact local bijection from the P3 Robinson triangulation).
+- Implemented the Minesweeper game engine (`pure-random` default, `safe-tile`, `safe-opening`, flood-fill, chording, optional `?` marks), `localStorage` settings & Top 10 high scores, HiDPI Canvas 2D renderer with pan/zoom and hover neighbor highlighting, React UI, and GitHub Pages workflow.
+- Verified with 25/25 passing Vitest unit tests and clean `tsc -b && vite build` production bundle.

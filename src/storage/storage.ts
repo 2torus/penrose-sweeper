@@ -1,0 +1,137 @@
+import type { DifficultyId, DifficultyPreset, FirstClickMode } from '../game/types';
+import type { AdjacencyMode } from '../tilings/types';
+
+const SETTINGS_KEY = 'penrose-sweeper:settings:v1';
+const SCORES_KEY = 'penrose-sweeper:highscores:v1';
+const MAX_SCORES_PER_KEY = 10;
+
+export interface UserSettings {
+  readonly tilingId: string;
+  readonly difficulty: DifficultyId;
+  readonly customTileCount: number;
+  readonly customMineDensity: number;
+  readonly adjacencyByTiling: Readonly<Record<string, AdjacencyMode>>;
+  readonly firstClickMode: FirstClickMode;
+  readonly allowQuestionMarks: boolean;
+  readonly highlightNeighbors: boolean;
+  readonly playerName: string;
+}
+
+export const DEFAULT_SETTINGS: UserSettings = {
+  tilingId: 'penrose-p3',
+  difficulty: 'beginner',
+  customTileCount: 150,
+  customMineDensity: 0.16,
+  adjacencyByTiling: {},
+  firstClickMode: 'pure-random',
+  allowQuestionMarks: false,
+  highlightNeighbors: true,
+  playerName: '',
+};
+
+export interface HighScoreEntry {
+  readonly id: string;
+  readonly timeMs: number;
+  readonly dateIso: string;
+  readonly playerName: string;
+}
+
+type HighScoreStore = Record<string, HighScoreEntry[]>;
+
+export function makeHighScoreKey(
+  tilingId: string,
+  difficulty: DifficultyPreset,
+  adjacencyMode: AdjacencyMode,
+  hasDistinctAdjacency: boolean,
+): string {
+  const effectiveAdj: AdjacencyMode = hasDistinctAdjacency ? adjacencyMode : 'vertex';
+  return `${tilingId}::${difficulty}::${effectiveAdj}`;
+}
+
+export function loadSettings(): UserSettings {
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if (!raw) return DEFAULT_SETTINGS;
+    const parsed = JSON.parse(raw) as Partial<UserSettings>;
+    return {
+      ...DEFAULT_SETTINGS,
+      ...parsed,
+      adjacencyByTiling: {
+        ...DEFAULT_SETTINGS.adjacencyByTiling,
+        ...(parsed.adjacencyByTiling ?? {}),
+      },
+    };
+  } catch {
+    return DEFAULT_SETTINGS;
+  }
+}
+
+export function saveSettings(settings: UserSettings): void {
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  } catch {
+    // Ignore storage quota/privacy errors
+  }
+}
+
+function loadAllScores(): HighScoreStore {
+  try {
+    const raw = localStorage.getItem(SCORES_KEY);
+    if (!raw) return {};
+    return JSON.parse(raw) as HighScoreStore;
+  } catch {
+    return {};
+  }
+}
+
+function saveAllScores(store: HighScoreStore): void {
+  try {
+    localStorage.setItem(SCORES_KEY, JSON.stringify(store));
+  } catch {
+    // Ignore storage quota/privacy errors
+  }
+}
+
+export function getHighScores(key: string): readonly HighScoreEntry[] {
+  const store = loadAllScores();
+  return store[key] ?? [];
+}
+
+export function recordHighScore(
+  key: string,
+  timeMs: number,
+  playerName: string,
+): { readonly entry: HighScoreEntry; readonly rank: number | null; readonly list: readonly HighScoreEntry[] } {
+  const store = loadAllScores();
+  const existing = store[key] ?? [];
+  const entry: HighScoreEntry = {
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    timeMs,
+    dateIso: new Date().toISOString(),
+    playerName: playerName.trim() || 'Anonymous',
+  };
+
+  const merged = [...existing, entry]
+    .sort((a, b) => a.timeMs - b.timeMs)
+    .slice(0, MAX_SCORES_PER_KEY);
+
+  store[key] = merged;
+  saveAllScores(store);
+
+  const idx = merged.findIndex((e) => e.id === entry.id);
+  return {
+    entry,
+    rank: idx >= 0 ? idx + 1 : null,
+    list: merged,
+  };
+}
+
+export function clearHighScores(key?: string): void {
+  if (!key) {
+    saveAllScores({});
+    return;
+  }
+  const store = loadAllScores();
+  delete store[key];
+  saveAllScores(store);
+}

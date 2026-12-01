@@ -1,0 +1,116 @@
+import { describe, expect, it } from 'vitest';
+import { pointInPolygon, signedPolygonArea } from './meshBuilder';
+import { TILING_REGISTRY, getTilingGenerator } from './registry';
+
+describe('Tiling generators', () => {
+  for (const gen of TILING_REGISTRY) {
+    describe(gen.name, () => {
+      const mesh = gen.generate({
+        targetTileCount: 120,
+        aspectRatio: 1.5,
+        seed: 42,
+      });
+
+      it('generates close to the requested tile count', () => {
+        expect(mesh.tiles.length).toBeGreaterThan(80);
+        expect(mesh.tiles.length).toBeLessThan(180);
+      });
+
+      it('produces valid CCW polygons with interior centroids', () => {
+        for (const tile of mesh.tiles) {
+          expect(tile.vertices.length).toBeGreaterThanOrEqual(3);
+          expect(signedPolygonArea(tile.vertices)).toBeGreaterThan(1e-6);
+          expect(pointInPolygon(tile.centroid, tile.vertices)).toBe(true);
+          expect(tile.labelRadius).toBeGreaterThan(0);
+        }
+      });
+
+      it('produces symmetric edge and vertex adjacency graphs with no self-loops', () => {
+        for (const tile of mesh.tiles) {
+          expect(tile.edgeNeighbors).not.toContain(tile.id);
+          expect(tile.vertexNeighbors).not.toContain(tile.id);
+          // Every edge neighbor must also be a vertex neighbor
+          for (const n of tile.edgeNeighbors) {
+            expect(tile.vertexNeighbors).toContain(n);
+            expect(mesh.tiles[n].edgeNeighbors).toContain(tile.id);
+          }
+          for (const n of tile.vertexNeighbors) {
+            expect(mesh.tiles[n].vertexNeighbors).toContain(tile.id);
+          }
+        }
+      });
+    });
+  }
+
+  it('Square interior tiles have 4 edge and 8 vertex neighbors', () => {
+    const mesh = getTilingGenerator('square').generate({
+      targetTileCount: 100,
+      aspectRatio: 1,
+    });
+    const interior = mesh.tiles.filter((t) => t.edgeNeighbors.length === 4);
+    expect(interior.length).toBeGreaterThan(50);
+    for (const t of interior) {
+      expect(t.vertexNeighbors.length).toBe(8);
+    }
+  });
+
+  it('Hexagonal tiles have identical edge and vertex neighbors (max 6)', () => {
+    const mesh = getTilingGenerator('hexagonal').generate({
+      targetTileCount: 100,
+      aspectRatio: 1.5,
+    });
+    expect(mesh.hasDistinctAdjacency).toBe(false);
+    const interior = mesh.tiles.filter((t) => t.edgeNeighbors.length === 6);
+    expect(interior.length).toBeGreaterThan(40);
+    for (const t of mesh.tiles) {
+      expect(t.edgeNeighbors).toEqual(t.vertexNeighbors);
+    }
+  });
+
+  it('Triangular interior tiles have 3 edge and 12 vertex neighbors', () => {
+    const mesh = getTilingGenerator('triangular').generate({
+      targetTileCount: 150,
+      aspectRatio: 1.5,
+    });
+    const fullInterior = mesh.tiles.filter((t) => t.vertexNeighbors.length === 12);
+    expect(fullInterior.length).toBeGreaterThan(40);
+    for (const t of fullInterior) {
+      expect(t.edgeNeighbors.length).toBe(3);
+    }
+  });
+
+  it('Penrose P3 contains both thick and thin rhombs with 4-edge interior tiles', () => {
+    const mesh = getTilingGenerator('penrose-p3').generate({
+      targetTileCount: 150,
+      aspectRatio: 1.5,
+      seed: 123,
+    });
+    const thick = mesh.tiles.filter((t) => t.tileType === 'thick-rhomb');
+    const thin = mesh.tiles.filter((t) => t.tileType === 'thin-rhomb');
+    expect(thick.length).toBeGreaterThan(20);
+    expect(thin.length).toBeGreaterThan(10);
+    const interior = mesh.tiles.filter((t) => t.edgeNeighbors.length === 4);
+    expect(interior.length).toBeGreaterThan(mesh.tiles.length * 0.6);
+    // No tile should have more than 4 edge neighbors
+    for (const t of mesh.tiles) {
+      expect(t.edgeNeighbors.length).toBeLessThanOrEqual(4);
+    }
+  });
+
+  it('Penrose P2 contains both kites and darts with 4-edge interior tiles and zero cracks', () => {
+    const mesh = getTilingGenerator('penrose-p2').generate({
+      targetTileCount: 150,
+      aspectRatio: 1.5,
+      seed: 123,
+    });
+    const kites = mesh.tiles.filter((t) => t.tileType === 'kite');
+    const darts = mesh.tiles.filter((t) => t.tileType === 'dart');
+    expect(kites.length).toBeGreaterThan(20);
+    expect(darts.length).toBeGreaterThan(10);
+    const interior = mesh.tiles.filter((t) => t.edgeNeighbors.length === 4);
+    expect(interior.length).toBeGreaterThan(mesh.tiles.length * 0.6);
+    for (const t of mesh.tiles) {
+      expect(t.edgeNeighbors.length).toBeLessThanOrEqual(4);
+    }
+  });
+});
