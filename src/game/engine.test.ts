@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getTilingGenerator } from '../tilings/registry';
 import { chordTile, compute3BV, createGame, getNeighbors, revealTile, toggleMark } from './engine';
+import { solveBoardProgress } from './solver';
 
 function deterministicRng(seed = 1): () => number {
   let s = seed | 0;
@@ -150,5 +151,29 @@ describe('Minesweeper game engine', () => {
     const bbbv = compute3BV(hatMesh, game.mines, game.adjacentMines, 'vertex');
     expect(bbbv).toBeGreaterThanOrEqual(1);
     expect(bbbv).toBeLessThanOrEqual(hatMesh.tiles.length - game.mineCount);
+  });
+
+  it('generates 100% logically solvable boards in no-guess mode on Penrose P3', () => {
+    const p3Mesh = getTilingGenerator('penrose-p3').generate({
+      targetTileCount: 80,
+      aspectRatio: 1.4,
+      seed: 19,
+    });
+    const game = createGame(p3Mesh, {
+      adjacencyMode: 'vertex',
+      firstClickMode: 'no-guess',
+      mineCount: 10,
+    });
+    const after = revealTile(game, 25, 1000, deterministicRng(77));
+    expect(after.minesPlaced).toBe(true);
+    const check = solveBoardProgress(
+      p3Mesh,
+      after.mines,
+      after.adjacentMines,
+      'vertex',
+      25,
+      after.mineCount,
+    );
+    expect(check.solved).toBe(true);
   });
 });

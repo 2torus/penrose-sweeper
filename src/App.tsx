@@ -1,4 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  playBoomSfx,
+  playChordSfx,
+  playFlagSfx,
+  playRevealSfx,
+  playWinSfx,
+} from './audio/sfx';
 import { BoardCanvas } from './components/BoardCanvas';
 import { formatTimeMs, HighScoresModal } from './components/HighScoresModal';
 import { SettingsModal } from './components/SettingsModal';
@@ -30,6 +37,7 @@ const TILE_TYPE_LABELS: Record<string, string> = {
   'tri-down': 'Triangle',
   hex: 'Hexagon',
   octagon: 'Octagon',
+  dodecagon: 'Dodecagon',
   'thick-rhomb': 'Thick Rhomb (72°/108°)',
   'thin-rhomb': 'Thin Rhomb (36°/144°)',
   kite: 'Kite',
@@ -49,6 +57,8 @@ const TILE_TYPE_LABELS: Record<string, string> = {
   'p1-star': 'Star',
   hat: 'Hat (Polykite)',
   'hat-reflected': 'Reflected Anti-Hat',
+  spectre: 'Spectre (Chiral)',
+  'spectre-mystic': 'Spectre (Mystic Pair)',
 };
 
 function seededRng(seed: number): () => number {
@@ -309,23 +319,48 @@ export function App() {
     (tileId: number) => {
       const t = Date.now();
       setNowMs(t);
-      setGame((prev) => revealTile(prev, tileId, t, seededRng(boardSeed ^ tileId ^ 0x517cc1b7)));
+      setGame((prev) => {
+        const next = revealTile(prev, tileId, t, seededRng(boardSeed ^ tileId ^ 0x517cc1b7));
+        if (settings.soundEnabled && next !== prev) {
+          if (next.status === 'lost') playBoomSfx();
+          else if (next.status === 'won') playWinSfx();
+          else playRevealSfx();
+        }
+        return next;
+      });
     },
-    [boardSeed],
+    [boardSeed, settings.soundEnabled],
   );
 
   const handleFlag = useCallback(
     (tileId: number) => {
-      setGame((prev) => toggleMark(prev, tileId, settings.allowQuestionMarks));
+      setGame((prev) => {
+        const next = toggleMark(prev, tileId, settings.allowQuestionMarks);
+        if (settings.soundEnabled && next !== prev) {
+          playFlagSfx(next.marks[tileId] === 'flag');
+        }
+        return next;
+      });
     },
-    [settings.allowQuestionMarks],
+    [settings.allowQuestionMarks, settings.soundEnabled],
   );
 
-  const handleChord = useCallback((tileId: number) => {
-    const t = Date.now();
-    setNowMs(t);
-    setGame((prev) => chordTile(prev, tileId, t));
-  }, []);
+  const handleChord = useCallback(
+    (tileId: number) => {
+      const t = Date.now();
+      setNowMs(t);
+      setGame((prev) => {
+        const next = chordTile(prev, tileId, t);
+        if (settings.soundEnabled && next !== prev) {
+          if (next.status === 'lost') playBoomSfx();
+          else if (next.status === 'won') playWinSfx();
+          else playChordSfx();
+        }
+        return next;
+      });
+    },
+    [settings.soundEnabled],
+  );
 
   // Keyboard shortcuts: R = New Game, F = Fit View, Space = Flag / Chord hovered tile
   useEffect(() => {
@@ -636,6 +671,7 @@ export function App() {
           state={game}
           theme={settings.theme}
           highlightNeighbors={settings.highlightNeighbors}
+          showPenroseArcs={settings.showPenroseArcs}
           touchFlagMode={touchFlagMode}
           resetViewNonce={resetViewNonce}
           onReveal={handleReveal}

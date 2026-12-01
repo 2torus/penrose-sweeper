@@ -254,4 +254,50 @@ describe('Tiling generators', () => {
     const wellConnected = mesh.tiles.filter((t) => t.edgeNeighbors.length >= 5);
     expect(wellConnected.length).toBeGreaterThan(mesh.tiles.length * 0.5);
   });
+
+  it('Chiral Spectre monotile generates 14-sided tiles with Mystics and rich edge adjacency', () => {
+    const mesh = getTilingGenerator('spectre-monotile').generate({
+      targetTileCount: 120,
+      aspectRatio: 1.5,
+      seed: 42,
+    });
+    const normal = mesh.tiles.filter((t) => t.tileType === 'spectre');
+    const mystics = mesh.tiles.filter((t) => t.tileType === 'spectre-mystic');
+    expect(normal.length).toBeGreaterThan(50);
+    expect(mystics.length).toBeGreaterThan(8);
+    for (const t of mesh.tiles) {
+      expect(t.vertices.length).toBe(14);
+    }
+    const wellConnected = mesh.tiles.filter((t) => t.edgeNeighbors.length >= 5);
+    expect(wellConnected.length).toBeGreaterThan(mesh.tiles.length * 0.5);
+  });
+
+  it('Truncated Hexagonal (3.12.12) has dodecagons (12) and triangles (3)', () => {
+    const mesh = getTilingGenerator('truncated-hexagonal').generate({
+      targetTileCount: 150,
+      aspectRatio: 1.5,
+    });
+    const dodecs = mesh.tiles.filter((t) => t.tileType === 'dodecagon');
+    const tris = mesh.tiles.filter((t) => t.tileType.startsWith('tri-'));
+    expect(dodecs.length).toBeGreaterThan(30);
+    expect(tris.length).toBeGreaterThan(60);
+    expect(dodecs.filter((t) => t.edgeNeighbors.length === 12).length).toBeGreaterThan(15);
+    expect(tris.filter((t) => t.edgeNeighbors.length === 3).length).toBeGreaterThan(35);
+  });
+
+  it('Truncated Trihexagonal (4.6.12) has dodecagons (12), hexagons (6), and squares (4)', () => {
+    const mesh = getTilingGenerator('truncated-trihexagonal').generate({
+      targetTileCount: 150,
+      aspectRatio: 1.5,
+    });
+    const dodecs = mesh.tiles.filter((t) => t.tileType === 'dodecagon');
+    const hexes = mesh.tiles.filter((t) => t.tileType === 'hex');
+    const sqs = mesh.tiles.filter((t) => t.tileType === 'square');
+    expect(dodecs.length).toBeGreaterThan(15);
+    expect(hexes.length).toBeGreaterThan(30);
+    expect(sqs.length).toBeGreaterThan(45);
+    expect(dodecs.filter((t) => t.edgeNeighbors.length === 12).length).toBeGreaterThan(8);
+    expect(hexes.filter((t) => t.edgeNeighbors.length === 6).length).toBeGreaterThan(15);
+    expect(sqs.filter((t) => t.edgeNeighbors.length === 4).length).toBeGreaterThan(25);
+  });
 });

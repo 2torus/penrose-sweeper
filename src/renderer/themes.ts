@@ -73,6 +73,8 @@ function tileShadeBucket(tileType: string): 0 | 1 | 2 {
     case 'rhomb-0':
     case 'tri-up':
     case 'hat':
+    case 'spectre':
+    case 'dodecagon':
     case 'p1-pentagon':
     case 'floret-a':
       return 0;
@@ -84,6 +86,7 @@ function tileShadeBucket(tileType: string): 0 | 1 | 2 {
     case 'rhomb-1':
     case 'tri-down':
     case 'hat-reflected':
+    case 'spectre-mystic':
     case 'p1-diamond':
     case 'floret-b':
       return 1;

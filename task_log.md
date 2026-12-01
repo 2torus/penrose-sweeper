@@ -210,3 +210,12 @@ Should Stage 4 include hyperbolic Poincaré disk tilings or stay focused on Eucl
 *Refs: D11*
 - The No-Guess solver runs on first click with a bounded retry budget (falling back gracefully to a safe-opening board if a custom density is extreme) so first-click latency stays snappy (<100ms).
 - Penrose matching-rule arcs can be computed geometrically from each tile's exact vertex angles (72°/108°/36°/144° on P3 rhombs; 72°/144°/36°/216° on P2 kites & darts) without changing `Tile` schema.
+
+---
+
+## C17 — Stage 4 Implemented and Verified
+*Refs: D11, C16*
+- Added 3 new Euclidean tilings (18 total): **Chiral "Spectre" Monotile** (2023 14-sided `Tile(1,1)` with zero mirror reflections and Mystic pairs), **Truncated Hexagonal (`3.12.12`)**, and **Truncated Trihexagonal (`4.6.12`)**.
+- Implemented the tiling-agnostic **No-Guess** pure-deduction solver (`src/game/solver.ts`) with single-cell, coupled-subset, and global mine-count reasoning as a 4th first-click mode in Settings.
+- Added optional **Penrose Matching-Rule Arcs** overlay (P2 Kites & Darts, P3 Rhombs) and **Retro Web Audio SFX** synthesizer (`src/audio/sfx.ts`), both toggleable in Settings (off by default).
+- Verified with 79/79 passing Vitest unit tests and clean `tsc -b && vite build`.

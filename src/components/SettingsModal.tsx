@@ -24,6 +24,11 @@ const FIRST_CLICK_OPTIONS: readonly { value: FirstClickMode; label: string; hint
     label: 'Guaranteed opening (0-cascade)',
     hint: 'Your first clicked tile and all its neighbors are mine-free.',
   },
+  {
+    value: 'no-guess',
+    label: 'No-Guess (pure deduction)',
+    hint: 'Generates a board verified solvable from your opening click with zero 50/50 guesses.',
+  },
 ];
 
 export function SettingsModal({ settings, onUpdate, onClose }: SettingsModalProps) {
@@ -96,6 +101,30 @@ export function SettingsModal({ settings, onUpdate, onClose }: SettingsModalProp
               <span>
                 <strong>Highlight neighbors on hover</strong>
                 <small>Shows the active vertex- or edge-sharing neighborhood</small>
+              </span>
+            </label>
+
+            <label className="checkbox-option">
+              <input
+                type="checkbox"
+                checked={settings.showPenroseArcs}
+                onChange={(e) => onUpdate({ showPenroseArcs: e.target.checked })}
+              />
+              <span>
+                <strong>Penrose matching-rule arcs</strong>
+                <small>Draws subtle red/blue aperiodic matching arcs on Penrose P2 &amp; P3 tiles</small>
+              </span>
+            </label>
+
+            <label className="checkbox-option">
+              <input
+                type="checkbox"
+                checked={settings.soundEnabled}
+                onChange={(e) => onUpdate({ soundEnabled: e.target.checked })}
+              />
+              <span>
+                <strong>Retro sound effects</strong>
+                <small>Synthesized clicks, flag ticks, win chime, and mine boom</small>
               </span>
             </label>
           </div>

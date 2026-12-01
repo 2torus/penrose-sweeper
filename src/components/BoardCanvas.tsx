@@ -15,6 +15,7 @@ interface BoardCanvasProps {
   readonly state: GameState;
   readonly theme: ThemeId;
   readonly highlightNeighbors: boolean;
+  readonly showPenroseArcs: boolean;
   readonly touchFlagMode: boolean;
   readonly resetViewNonce: number;
   readonly onReveal: (tileId: number) => void;
@@ -31,6 +32,7 @@ export function BoardCanvas({
   state,
   theme,
   highlightNeighbors,
+  showPenroseArcs,
   touchFlagMode,
   resetViewNonce,
   onReveal,
@@ -123,11 +125,12 @@ export function BoardCanvas({
     renderBoard(ctx, size.width, size.height, camera, state, {
       hoveredTileId,
       highlightNeighbors,
+      showPenroseArcs,
       chordPreviewIds,
       theme,
     });
     ctx.restore();
-  }, [size, camera, state, hoveredTileId, highlightNeighbors, chordPreviewIds, theme]);
+  }, [size, camera, state, hoveredTileId, highlightNeighbors, showPenroseArcs, chordPreviewIds, theme]);
 
   const getLocalCoords = useCallback((clientX: number, clientY: number) => {
     const canvas = canvasRef.current;

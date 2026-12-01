@@ -2,7 +2,7 @@ import type { AdjacencyMode, TilingMesh } from '../tilings/types';
 
 export type DifficultyPreset = 'beginner' | 'intermediate' | 'expert';
 export type DifficultyId = DifficultyPreset | 'custom';
-export type FirstClickMode = 'pure-random' | 'safe-tile' | 'safe-opening';
+export type FirstClickMode = 'pure-random' | 'safe-tile' | 'safe-opening' | 'no-guess';
 export type GameStatus = 'ready' | 'playing' | 'won' | 'lost';
 export type MarkState = 'none' | 'flag' | 'question';
 

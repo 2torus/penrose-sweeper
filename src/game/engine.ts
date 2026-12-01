@@ -1,4 +1,5 @@
 import type { AdjacencyMode, TilingMesh } from '../tilings/types';
+import { solveBoardProgress } from './solver';
 import type { FirstClickMode, GameState, MarkState } from './types';
 
 export function getNeighbors(
@@ -215,15 +216,48 @@ export function revealTile(
 
   if (!minesPlaced) {
     const excluded = new Set<number>([tileId]);
-    if (state.firstClickMode === 'safe-opening') {
+    if (state.firstClickMode === 'safe-opening' || state.firstClickMode === 'no-guess') {
       const nbs = getNeighbors(state.mesh, tileId, state.adjacencyMode);
       // Only exclude neighbors if enough tiles remain for mines
       if (state.mesh.tiles.length - (1 + nbs.length) >= state.mineCount) {
         for (const nb of nbs) excluded.add(nb);
       }
     }
-    mines = placeMines(state.mesh, state.mineCount, excluded, rng);
-    adjacentMines = computeAdjacentMines(state.mesh, mines, state.adjacencyMode);
+
+    if (state.firstClickMode === 'no-guess') {
+      // Try up to 60 safe-opening layouts to find a 100% pure-deduction solvable board
+      let bestMines: Uint8Array | null = null;
+      let bestAdj: Uint8Array | null = null;
+      let bestProgress = -1;
+
+      for (let attempt = 0; attempt < 60; attempt++) {
+        const candMines = placeMines(state.mesh, state.mineCount, excluded, rng);
+        const candAdj = computeAdjacentMines(state.mesh, candMines, state.adjacencyMode);
+        const res = solveBoardProgress(
+          state.mesh,
+          candMines,
+          candAdj,
+          state.adjacencyMode,
+          tileId,
+          state.mineCount,
+        );
+        if (res.solved) {
+          bestMines = candMines;
+          bestAdj = candAdj;
+          break;
+        }
+        if (res.revealedSafe > bestProgress) {
+          bestProgress = res.revealedSafe;
+          bestMines = candMines;
+          bestAdj = candAdj;
+        }
+      }
+      mines = bestMines!;
+      adjacentMines = bestAdj!;
+    } else {
+      mines = placeMines(state.mesh, state.mineCount, excluded, rng);
+      adjacentMines = computeAdjacentMines(state.mesh, mines, state.adjacencyMode);
+    }
     minesPlaced = true;
   }
 

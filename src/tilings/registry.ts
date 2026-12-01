@@ -9,10 +9,13 @@ import { penroseP3Tiling } from './penroseP3';
 import { rhombilleTiling } from './rhombille';
 import { rhombitrihexagonalTiling } from './rhombitrihexagonal';
 import { snubSquareTiling } from './snubSquare';
+import { spectreMonotileTiling } from './spectreMonotile';
 import { squareTiling } from './square';
 import { triangularTiling } from './triangular';
 import { trihexagonalTiling } from './trihexagonal';
+import { truncatedHexagonalTiling } from './truncatedHexagonal';
 import { truncatedSquareTiling } from './truncatedSquare';
+import { truncatedTrihexagonalTiling } from './truncatedTrihexagonal';
 import type { TilingGenerator } from './types';
 
 export const TILING_REGISTRY: readonly TilingGenerator[] = [
@@ -21,6 +24,7 @@ export const TILING_REGISTRY: readonly TilingGenerator[] = [
   penroseP2Tiling,
   penroseP1Tiling,
   einsteinHatTiling,
+  spectreMonotileTiling,
   ammannBeenkerTiling,
   // Regular (Xbomb)
   squareTiling,
@@ -32,6 +36,8 @@ export const TILING_REGISTRY: readonly TilingGenerator[] = [
   rhombitrihexagonalTiling,
   trihexagonalTiling,
   truncatedSquareTiling,
+  truncatedHexagonalTiling,
+  truncatedTrihexagonalTiling,
   snubSquareTiling,
   rhombilleTiling,
 ];
