@@ -5,7 +5,7 @@
 2. The game is a tribute to:
    - Classic **Minesweeper**
    - **Xbomb** (<https://www.linuxlinks.com/xbomb-minesweeper-game/>)
-   - **Roger Penrose** and the mathematics of tilings.
+   - **Roger Penrose** and all the mathematicians who worked on the mathematics of tilings.
 
 ---
 
