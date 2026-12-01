@@ -105,9 +105,24 @@ All new tilings implement the unified `TilingGenerator` interface (automatically
 
 ---
 
+## Stage 4 — Chiral Spectre Monotile, Dodecagonal Tilings, No-Guess Solver, Arcs & SFX (Current Stage)
+
+### 1. New Euclidean Tilings (+3 Tilings, 18 Total)
+Penrose Sweeper stays focused on Euclidean tilings (hyperbolic Poincaré disk deferred to a potential separate app):
+- **Chiral "Spectre" Monotile (2023):** The 14-sided chiral aperiodic monotile (`Tile(1,1)` / Spectre) that tiles the plane aperiodically with **zero mirror reflections** (rotations and translations only).
+- **Truncated Hexagonal (`3.12.12`):** Archimedean tiling of regular dodecagons and equilateral triangles.
+- **Truncated Trihexagonal (`4.6.12`):** Archimedean 3-shape tiling of regular dodecagons, hexagons, and squares.
+
+### 2. Optional "No-Guess" (Pure Deduction) Mode
+- Available as a 4th first-click / generation mode in Settings (`Pure random` remains the default).
+- Uses a tiling-agnostic constraint-propagation & coupled-subset solver to generate a mine layout guaranteed to be **100% logically solvable** from the player's first click without guessing.
+
+### 3. Optional Mathematical Overlay & Retro Audio
+- **Penrose Matching-Rule Arcs (optional toggle, off by default):** Subtle red/blue Conway/Penrose matching arcs rendered on Penrose P2 (Kites & Darts) and P3 (Rhombs) tiles so players can see the aperiodic forcing rules in action.
+- **Retro Web Audio SFX (optional toggle, off by default):** Zero-dependency synthesized audio feedback (reveal click, flag tick, chord cascade, win chime, mine explosion).
+
+---
+
 ## Future Stages (Roadmap)
-- **Additional Tilings (Stage 4+):**
-  - Chiral **Spectre** aperiodic monotile (2023)
-  - Hyperbolic / Poincaré disk tilings (e.g., `{7,3}` or `{5,4}`)
-  - Additional Archimedean / Laves tilings (Truncated Hexagonal, Truncated Trihexagonal)
-- **Educational / Mathematical Overlays & Solver:** Penrose matching-rule arcs, optional No-Guess (pure deduction) board generator, optional retro sound effects.
+- **GitHub Pages Live Deployment:** Publish repo and activate GitHub Pages workflow.
+- **Additional Euclidean Tilings:** Remaining Archimedean/Laves tilings (e.g., Elongated Triangular, Snub Trihexagonal, Kisrhombille) or custom user-defined periodic tilings.

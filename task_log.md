@@ -193,3 +193,20 @@ Which landmark tilings and gameplay/ergonomic upgrades should comprise Stage 3?
 *Refs: D8, C14*
 - Upgraded `drawPolygonBevel` in `boardRenderer.ts` to draw taller mitered trapezoidal bevel faces (~36% inscribed radius) with per-face perpendicular linear gradients, subtle plateau sheen, and crisp corner-miter, plateau-rim, and base-crease ridge lines.
 - Added the classic 3px recessed inset border around the Win95 board stage in `styles.css`.
+
+---
+
+## Q11 — Stage 4 Scope: Euclidean Focus vs. Hyperbolic Poincaré Disk
+Should Stage 4 include hyperbolic Poincaré disk tilings or stay focused on Euclidean tilings (Spectre, Truncated Hexagonal, Truncated Trihexagonal) plus No-Guess mode, Penrose matching arcs, and retro Web Audio SFX?
+
+## D11 — Keep Penrose Sweeper Euclidean; Build Stage 4 with Spectre, 3.12.12, 4.6.12, No-Guess, Arcs & SFX
+*Refs: Q11, C15*
+- Keep Penrose Sweeper focused on Euclidean tilings (hyperbolic Poincaré disk may be a separate app later).
+- **+3 Tilings (18 total):** Chiral **Spectre** monotile (2023), **Truncated Hexagonal (`3.12.12`)**, and **Truncated Trihexagonal (`4.6.12`)**.
+- **No-Guess Mode:** 4th first-click option using a tiling-agnostic constraint-propagation + subset solver.
+- **Optional Overlays & Audio:** Penrose P2/P3 matching-rule arcs toggle and synthesized Web Audio SFX toggle (both off by default).
+
+## C16 — Solver Performance Budget & Vertex-Order Invariant for Penrose Arcs
+*Refs: D11*
+- The No-Guess solver runs on first click with a bounded retry budget (falling back gracefully to a safe-opening board if a custom density is extreme) so first-click latency stays snappy (<100ms).
+- Penrose matching-rule arcs can be computed geometrically from each tile's exact vertex angles (72°/108°/36°/144° on P3 rhombs; 72°/144°/36°/216° on P2 kites & darts) without changing `Tile` schema.
