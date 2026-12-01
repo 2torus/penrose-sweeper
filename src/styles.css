@@ -136,18 +136,34 @@ body,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
   border-radius: var(--radius);
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-size: 1.25rem;
+  background: transparent;
+  cursor: pointer;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.brand-mark:hover {
+  filter: brightness(1.08);
+}
+
+.brand-logo {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 [data-theme='win95'] .brand-mark {
-  background: #000080;
-  color: #ffffff;
-  border: 2px outset #ffffff;
+  background: #c0c0c0;
+  padding: 1px;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #404040;
+  border-bottom: 2px solid #404040;
 }
 
 .brand h1 {

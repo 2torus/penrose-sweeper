@@ -453,7 +453,15 @@ export function App() {
     <div className="app-shell">
       <header className="top-bar">
         <div className="brand">
-          <span className="brand-mark" aria-hidden="true">❖</span>
+          <button
+            type="button"
+            className="brand-mark"
+            onClick={() => startFreshGame(settings)}
+            title="Penrose Sweeper — New Game"
+            aria-label="Penrose Sweeper — New Game"
+          >
+            <img src="./favicon.svg" alt="" className="brand-logo" />
+          </button>
           <div>
             <h1>Penrose Sweeper</h1>
             <p className="brand-sub">Minesweeper on Regular &amp; Aperiodic Tilings</p>
