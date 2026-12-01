@@ -417,6 +417,7 @@ body,
   background: var(--bg-surface);
   border: 1px solid var(--border-color);
   border-radius: var(--radius);
+  white-space: nowrap;
 }
 
 .hud-label {
@@ -424,6 +425,7 @@ body,
   font-weight: 600;
   text-transform: uppercase;
   color: var(--text-secondary);
+  white-space: nowrap;
 }
 
 .hud-value {

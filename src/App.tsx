@@ -474,7 +474,10 @@ export function App() {
             <span>Difficulty</span>
             <select
               value={settings.difficulty}
-              onChange={(e) => updateSettings({ difficulty: e.target.value as DifficultyId }, true)}
+              onChange={(e) => {
+                updateSettings({ difficulty: e.target.value as DifficultyId }, true);
+                e.currentTarget.blur();
+              }}
               aria-label="Difficulty"
             >
               {DIFFICULTY_PRESETS.map((d) => (
@@ -518,7 +521,10 @@ export function App() {
             <span>Theme</span>
             <select
               value={settings.theme}
-              onChange={(e) => updateSettings({ theme: e.target.value as ThemeId }, false)}
+              onChange={(e) => {
+                updateSettings({ theme: e.target.value as ThemeId }, false);
+                e.currentTarget.blur();
+              }}
               aria-label="Theme"
             >
               {THEME_OPTIONS.map((t) => (

@@ -358,7 +358,7 @@ function drawPenroseMatchingArcs(
     const v2y = next.y - curr.y;
     const l2 = Math.hypot(v2x, v2y);
     edgeLens.push(l2);
-    const cross = v1x * v2y - v1y * v2x;
+    const cross = v2x * v1y - v2y * v1x;
     const dot = v1x * v2x + v1y * v2y;
     let ang = Math.atan2(cross, dot);
     if (ang < 0) ang += Math.PI * 2;

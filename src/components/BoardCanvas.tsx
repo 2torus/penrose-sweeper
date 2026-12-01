@@ -171,6 +171,9 @@ export function BoardCanvas({
 
   const handlePointerDown = useCallback(
     (e: React.PointerEvent<HTMLCanvasElement>) => {
+      if (document.activeElement instanceof HTMLElement && document.activeElement !== document.body) {
+        document.activeElement.blur();
+      }
       const { x, y } = getLocalCoords(e.clientX, e.clientY);
       e.currentTarget.setPointerCapture(e.pointerId);
       activePointersRef.current.set(e.pointerId, { x, y });
