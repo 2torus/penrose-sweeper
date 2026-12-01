@@ -76,9 +76,10 @@ Selectable from the UI header / Settings:
 - **Geometric Light** *(default)*: Clean mathematical paper aesthetic.
 - **Geometric Dark**: Deep slate/midnight palette with high-contrast numbers and subtle tile tinting.
 - **Classic Windows (Win95/98)**: Authentic `#c0c0c0` 3D beveled chrome, classic `🙂 / 😮 / 😵 / 😎` smiley reset button, bold primary number colors, and a **retro-digital 7-segment LED clock & mine counter** (with unlit ghost segments and glowing red digits).
-- **Retro X11 / Xbomb**: Vintage Motif/Athena Unix workstation aesthetic with muted steel-gray tones, etched borders, and monospace counters.
+- **Retro X11 / Xbomb**: Authentic XBomb V2.2b X11 Athena look — pure white background and revealed tiles, crisp solid black borders, X11 checkerboard stipple fill on unrevealed tiles, bold monospace numbers, and `UXB :` / `Time :` counters.
 
 ### 3. Playtest Gameplay & UX Upgrades
+- **Tiling Picker with Hover Preview:** Custom grouped tiling selector showing a crisp SVG geometric preview picture when hovering/focusing each tiling.
 - **Chord Press-Preview:** Pressing down on a revealed number (or holding middle-click / left+right) visually highlights/depresses its unrevealed neighbor targets before releasing.
 - **Shareable Board Seeds:** "Copy Link" button encoding `?tiling=...&diff=...&adj=...&seed=...` (plus custom parameters if applicable) in the URL so any player can load and race the exact same board geometry.
 - **Hovered Tile Degree Readout:** Subtle readout in the footer/HUD showing the hovered tile's type and active neighbor count (e.g., `Thin Rhomb · 9 neighbors`).

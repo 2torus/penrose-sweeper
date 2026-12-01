@@ -147,3 +147,17 @@ Which new tilings, visual themes (including Windows 95 and Dark mode), and playt
 - Implemented 4 persisted themes (`Geometric Light`, `Geometric Dark`, `Classic Windows (95)` with polygonal 3D bevels, classic `🙂/😮/😵/😎` smiley reset, and SVG 7-segment retro-digital LED clock & mine counter, and `Retro X11 / Xbomb`).
 - Implemented chord press-preview highlights, shareable board seed URLs (`?tiling=...&diff=...&adj=...&seed=...`), and hovered tile type + active neighbor count readout.
 - Verified with 49/49 passing Vitest unit tests and clean `tsc -b && vite build`.
+
+---
+
+## Q9 — XBomb V2.2b Theme Fidelity & Tiling Picker Hover Previews
+How should the XBomb theme match the real XBomb V2.2b app screenshot, and how should players preview tilings before selecting them?
+
+## D9 — Authentic X11 Athena XBomb Theme & Custom Tiling Picker with Hover SVG Previews
+*Refs: Q9, D8*
+- Overhaul the `xbomb` theme to match XBomb V2.2b: pure white background/revealed tiles, solid black borders, screen-aligned X11 checkerboard stipple on unrevealed tiles, bold monospace numbers, and `UXB :` / `Time :` counters.
+- Replace the native tiling `<select>` with a custom grouped `TilingPicker` component that displays a crisp SVG thumbnail preview (generated directly from each `TilingGenerator`) on hover/focus next to the tiling list.
+
+## C12 — Automatic Previews for Future Tilings
+*Refs: D9, C2*
+Because `TilingPicker` renders each thumbnail directly from `TilingGenerator.generate(...)` (cached once per tiling), any new tiling added to `TILING_REGISTRY` automatically gets a sharp hover preview with zero manual image assets.
