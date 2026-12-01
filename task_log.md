@@ -256,3 +256,18 @@ Remove the `Organic & Architectural` tab and its 3 tilings from the active regis
 ## C20 — Safe `localStorage` Fallback for Removed Tiling IDs
 *Refs: D13*
 Ensure `loadSettings()` / `getTilingGenerator()` gracefully falls back to `penrose-p3` if a player's saved `localStorage` pointed to a removed tiling ID.
+
+---
+
+## Q14 — First-Time User Onboarding / Introduction Overlay
+How should first-time visitors be introduced to Penrose Sweeper's controls (27 tilings, Vertex/Edge adjacency, themes, Settings, and board interactions), and how should we remember that they've seen it?
+
+## D14 — All-at-Once Annotated Spotlight Overlay with SVG Arrows & Versioned `localStorage` Timestamp
+*Refs: Q14*
+- Show an all-at-once translucent dark overlay over the live UI with curved SVG arrows pointing to 5 key areas (`Tiling`, `Neighbors`, `Theme`, `Settings`, and the `Board`), dismissed via **"Start Playing"**, `Esc`, or clicking the backdrop.
+- Persist `{ version: 1, seenAt: "<ISO timestamp>" }` under `penrose-sweeper:intro:v1` in `localStorage`.
+- Skip auto-opening when arriving via a shared board link (`?seed=...`), and add a `?` button in the top bar to re-open the intro anytime.
+
+## C21 — DOM-Measured Arrows & Mobile Fallback
+*Refs: D14*
+Measure target element bounding boxes (`data-intro-target`) dynamically on mount and window resize so curved SVG arrows stay aligned across all 4 themes and viewport widths, falling back to a compact scrollable card list on narrow screens (`< 820px`).

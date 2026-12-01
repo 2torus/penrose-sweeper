@@ -123,7 +123,7 @@ Penrose Sweeper stays focused on Euclidean tilings (hyperbolic Poincaré disk de
 
 ---
 
-## Stage 5 — Complete Uniform & Laves Library, Wild Aperiodic/Organic Pack & Colorful Tiling Gallery (Current Stage)
+## Stage 5 — Complete Uniform & Laves Library, Wild Aperiodic Pack & Colorful Tiling Gallery (Complete)
 
 ### 1. Visual Tiling Gallery Modal with Colorful Previews
 - Replace the compact dropdown with a full **Visual Tiling Gallery Modal** supporting:
@@ -147,7 +147,25 @@ Penrose Sweeper stays focused on Euclidean tilings (hyperbolic Poincaré disk de
 
 ---
 
+## Stage 6 — First-Time Interactive Introduction Overlay (Current Stage)
+
+### 1. All-at-Once Annotated Spotlight Overlay
+- On a player's first visit, display a translucent dark overlay over the live UI with curved SVG arrows pointing simultaneously to 5 key areas:
+  1. **Tiling Gallery (`Tiling`)** — Browse 27 aperiodic, regular, Archimedean & Laves tilings
+  2. **Neighbors (`Vertex` / `Edge`)** — Toggle whether corner-touching tiles count as neighbors
+  3. **Themes (`Theme`)** — Switch between Light, Dark, Classic Win95, and XBomb X11
+  4. **Settings (`Settings`)** — Enable No-Guess mode, Penrose matching arcs, or retro SFX
+  5. **The Board** — Left-click reveal, right-click flag, chord on numbers, scroll to zoom / drag to pan, hover highlights neighbors
+- Includes a prominent **"Start Playing"** button and supports dismissing via `Esc` or clicking the backdrop.
+- Gracefully adapts on narrow/mobile viewports into a clean compact card list so callouts never overlap.
+
+### 2. Persistence & Re-opening
+- Persist `{ version: 1, seenAt: "<ISO timestamp>" }` in `localStorage` (`penrose-sweeper:intro:v1`) when dismissed so returning visitors are not interrupted again.
+- Skip auto-opening when the user arrives via a shared board link (`?seed=...`).
+- Add a **`?`** help button in the top toolbar so anyone can re-open the introduction overlay at any time.
+
+---
+
 ## Future Stages (Roadmap)
-- **GitHub Pages Live Deployment:** Publish repo and activate GitHub Pages workflow.
 - **Organic & Architectural Tilings (Deferred):** Voronoi (Lloyd-Relaxed), Islamic Star & Cross, Herringbone Parquet.
 - **Separate Hyperbolic App:** Potential future companion app for Poincaré disk tilings (`{7,3}`, `{5,4}`, `{4,5}`).
