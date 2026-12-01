@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BoardCanvas } from './components/BoardCanvas';
 import { formatTimeMs, HighScoresModal } from './components/HighScoresModal';
 import { SettingsModal } from './components/SettingsModal';
-import { chordTile, createGame, revealTile, toggleMark } from './game/engine';
+import { SevenSegmentDisplay } from './components/SevenSegmentDisplay';
+import { chordTile, createGame, getNeighbors, revealTile, toggleMark } from './game/engine';
 import {
   DIFFICULTY_PRESETS,
   getDifficultySpec,
@@ -10,6 +11,7 @@ import {
   type DifficultyPreset,
   type GameState,
 } from './game/types';
+import { THEME_OPTIONS, type ThemeId } from './renderer/themes';
 import {
   loadSettings,
   makeHighScoreKey,
@@ -19,6 +21,104 @@ import {
 } from './storage/storage';
 import { TILING_REGISTRY, getTilingGenerator } from './tilings/registry';
 import type { AdjacencyMode } from './tilings/types';
+
+const TILE_TYPE_LABELS: Record<string, string> = {
+  square: 'Square',
+  'square-rot': 'Square',
+  'tri-up': 'Triangle',
+  'tri-down': 'Triangle',
+  hex: 'Hexagon',
+  octagon: 'Octagon',
+  'thick-rhomb': 'Thick Rhomb (72°/108°)',
+  'thin-rhomb': 'Thin Rhomb (36°/144°)',
+  kite: 'Kite',
+  dart: 'Dart',
+  'ab-square': 'Square',
+  'ab-rhomb': 'Rhomb (45°/135°)',
+  'cairo-h': 'Cairo Pentagon',
+  'cairo-v': 'Cairo Pentagon',
+  'rhomb-0': 'Rhomb (60°/120°)',
+  'rhomb-1': 'Rhomb (60°/120°)',
+  'rhomb-2': 'Rhomb (60°/120°)',
+};
+
+function seededRng(seed: number): () => number {
+  let s = seed | 0;
+  return () => {
+    s = (s + 0x6d2b79f5) | 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function formatLedMines(n: number): string {
+  const clamped = Math.max(-99, Math.min(999, n));
+  if (clamped < 0) {
+    return `-${String(Math.abs(clamped)).padStart(2, '0')}`;
+  }
+  return String(clamped).padStart(3, '0');
+}
+
+function formatLedClock(ms: number): string {
+  const totalSec = Math.min(5999, Math.floor(ms / 1000));
+  const min = Math.floor(totalSec / 60);
+  const sec = totalSec % 60;
+  return `${String(min).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+}
+
+function parseInitialParams(base: UserSettings): {
+  settings: UserSettings;
+  seed: number;
+} {
+  const fallbackSeed = Math.floor(Math.random() * 1e9);
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (!params.has('tiling') && !params.has('seed')) {
+      return { settings: base, seed: fallbackSeed };
+    }
+
+    let next = { ...base, adjacencyByTiling: { ...base.adjacencyByTiling } };
+    const tParam = params.get('tiling');
+    if (tParam && TILING_REGISTRY.some((g) => g.id === tParam)) {
+      next = { ...next, tilingId: tParam };
+    }
+    const dParam = params.get('diff');
+    if (
+      dParam === 'beginner' ||
+      dParam === 'intermediate' ||
+      dParam === 'expert' ||
+      dParam === 'custom'
+    ) {
+      next = { ...next, difficulty: dParam };
+    }
+    const adjParam = params.get('adj');
+    if (adjParam === 'vertex' || adjParam === 'edge') {
+      next = {
+        ...next,
+        adjacencyByTiling: { ...next.adjacencyByTiling, [next.tilingId]: adjParam },
+      };
+    }
+    const tilesParam = Number(params.get('tiles'));
+    if (Number.isFinite(tilesParam) && tilesParam >= 25 && tilesParam <= 900) {
+      next = { ...next, customTileCount: Math.round(tilesParam) };
+    }
+    const densityParam = Number(params.get('density'));
+    if (Number.isFinite(densityParam) && densityParam >= 0.05 && densityParam <= 0.4) {
+      next = { ...next, customMineDensity: densityParam };
+    }
+
+    const seedParam = Number(params.get('seed'));
+    const seed =
+      Number.isFinite(seedParam) && seedParam >= 0
+        ? Math.floor(seedParam)
+        : fallbackSeed;
+
+    return { settings: next, seed };
+  } catch {
+    return { settings: base, seed: fallbackSeed };
+  }
+}
 
 function buildNewGame(settings: UserSettings, seed: number): GameState {
   const gen = getTilingGenerator(settings.tilingId);
@@ -48,19 +148,25 @@ function buildNewGame(settings: UserSettings, seed: number): GameState {
     adjacencyMode,
     firstClickMode: settings.firstClickMode,
     mineCount,
+    rng: seededRng(seed ^ 0x9e3779b9),
   });
 }
 
 export function App() {
-  const [settings, setSettings] = useState<UserSettings>(() => loadSettings());
+  const initialBoot = useMemo(() => parseInitialParams(loadSettings()), []);
+  const [settings, setSettings] = useState<UserSettings>(initialBoot.settings);
+  const [boardSeed, setBoardSeed] = useState<number>(initialBoot.seed);
   const [game, setGame] = useState<GameState>(() =>
-    buildNewGame(loadSettings(), Math.floor(Math.random() * 1e9)),
+    buildNewGame(initialBoot.settings, initialBoot.seed),
   );
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [touchFlagMode, setTouchFlagMode] = useState(false);
   const [resetViewNonce, setResetViewNonce] = useState(0);
   const [showSettings, setShowSettings] = useState(false);
   const [showScores, setShowScores] = useState(false);
+  const [hoveredTileId, setHoveredTileId] = useState<number | null>(null);
+  const [isBoardPressed, setIsBoardPressed] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
   const [lastWinRecord, setLastWinRecord] = useState<{
     entryId: string;
     rank: number | null;
@@ -77,6 +183,11 @@ export function App() {
   const effectiveAdjacency: AdjacencyMode = currentGenerator.hasDistinctAdjacency
     ? (settings.adjacencyByTiling[currentGenerator.id] ?? currentGenerator.defaultAdjacency)
     : currentGenerator.defaultAdjacency;
+
+  // Apply theme attribute to <html>
+  useEffect(() => {
+    document.documentElement.dataset.theme = settings.theme;
+  }, [settings.theme]);
 
   // Persist settings
   useEffect(() => {
@@ -127,9 +238,12 @@ export function App() {
     effectiveAdjacency,
   ]);
 
-  const startFreshGame = useCallback((nextSettings: UserSettings) => {
+  const startFreshGame = useCallback((nextSettings: UserSettings, explicitSeed?: number) => {
+    const nextSeed = explicitSeed ?? Math.floor(Math.random() * 1e9);
+    setBoardSeed(nextSeed);
     setLastWinRecord(null);
-    setGame(buildNewGame(nextSettings, Math.floor(Math.random() * 1e9)));
+    setHoveredTileId(null);
+    setGame(buildNewGame(nextSettings, nextSeed));
     setNowMs(Date.now());
   }, []);
 
@@ -152,26 +266,32 @@ export function App() {
     [startFreshGame],
   );
 
-  const handleTilingChange = (tilingId: string) => {
-    updateSettings({ tilingId }, true);
-  };
+  const handleCopyBoardLink = useCallback(() => {
+    const url = new URL(window.location.href);
+    url.search = '';
+    url.searchParams.set('tiling', settings.tilingId);
+    url.searchParams.set('diff', settings.difficulty);
+    url.searchParams.set('adj', effectiveAdjacency);
+    url.searchParams.set('seed', String(boardSeed));
+    if (settings.difficulty === 'custom') {
+      url.searchParams.set('tiles', String(settings.customTileCount));
+      url.searchParams.set('density', String(settings.customMineDensity));
+    }
+    const href = url.toString();
+    window.history.replaceState(null, '', href);
+    navigator.clipboard?.writeText(href).catch(() => {});
+    setCopiedLink(true);
+    window.setTimeout(() => setCopiedLink(false), 1800);
+  }, [settings, effectiveAdjacency, boardSeed]);
 
-  const handleDifficultyChange = (difficulty: DifficultyId) => {
-    updateSettings({ difficulty }, true);
-  };
-
-  const handleAdjacencyChange = (mode: AdjacencyMode) => {
-    updateSettings(
-      { adjacencyByTiling: { [currentGenerator.id]: mode } },
-      true,
-    );
-  };
-
-  const handleReveal = useCallback((tileId: number) => {
-    const t = Date.now();
-    setNowMs(t);
-    setGame((prev) => revealTile(prev, tileId, t));
-  }, []);
+  const handleReveal = useCallback(
+    (tileId: number) => {
+      const t = Date.now();
+      setNowMs(t);
+      setGame((prev) => revealTile(prev, tileId, t, seededRng(boardSeed ^ tileId ^ 0x517cc1b7)));
+    },
+    [boardSeed],
+  );
 
   const handleFlag = useCallback(
     (tileId: number) => {
@@ -193,11 +313,37 @@ export function App() {
 
   const minesRemaining = game.mineCount - game.flagCount;
 
+  const aperiodicTilings = TILING_REGISTRY.filter(
+    (g) => g.category === 'penrose' || g.id === 'ammann-beenker',
+  );
   const regularTilings = TILING_REGISTRY.filter((g) => g.category === 'regular');
-  const penroseTilings = TILING_REGISTRY.filter((g) => g.category === 'penrose');
+  const semiRegularTilings = TILING_REGISTRY.filter(
+    (g) => g.category === 'other' && g.id !== 'ammann-beenker',
+  );
 
-  const statusEmoji =
+  const isWin95 = settings.theme === 'win95';
+
+  const smileyFace =
+    game.status === 'won'
+      ? '😎'
+      : game.status === 'lost'
+        ? '😵'
+        : isBoardPressed
+          ? '😮'
+          : '🙂';
+
+  const statusIcon =
     game.status === 'won' ? '★' : game.status === 'lost' ? '✕' : '↻';
+
+  const hoveredInfo = useMemo(() => {
+    if (hoveredTileId === null) return null;
+    const tile = game.mesh.tiles[hoveredTileId];
+    if (!tile) return null;
+    const nbs = getNeighbors(game.mesh, hoveredTileId, game.adjacencyMode);
+    const label = TILE_TYPE_LABELS[tile.tileType] ?? tile.tileType;
+    const modeWord = game.mesh.hasDistinctAdjacency ? `${game.adjacencyMode} ` : '';
+    return `${label} · ${nbs.length} ${modeWord}neighbors`;
+  }, [hoveredTileId, game.mesh, game.adjacencyMode]);
 
   return (
     <div className="app-shell">
@@ -215,11 +361,11 @@ export function App() {
             <span>Tiling</span>
             <select
               value={settings.tilingId}
-              onChange={(e) => handleTilingChange(e.target.value)}
+              onChange={(e) => updateSettings({ tilingId: e.target.value }, true)}
               aria-label="Tiling"
             >
-              <optgroup label="Penrose Tilings">
-                {penroseTilings.map((g) => (
+              <optgroup label="Penrose & Aperiodic">
+                {aperiodicTilings.map((g) => (
                   <option key={g.id} value={g.id}>
                     {g.name}
                   </option>
@@ -232,6 +378,13 @@ export function App() {
                   </option>
                 ))}
               </optgroup>
+              <optgroup label="Semi-Regular & Dual">
+                {semiRegularTilings.map((g) => (
+                  <option key={g.id} value={g.id}>
+                    {g.name}
+                  </option>
+                ))}
+              </optgroup>
             </select>
           </label>
 
@@ -239,7 +392,7 @@ export function App() {
             <span>Difficulty</span>
             <select
               value={settings.difficulty}
-              onChange={(e) => handleDifficultyChange(e.target.value as DifficultyId)}
+              onChange={(e) => updateSettings({ difficulty: e.target.value as DifficultyId }, true)}
               aria-label="Difficulty"
             >
               {DIFFICULTY_PRESETS.map((d) => (
@@ -258,14 +411,18 @@ export function App() {
                 <button
                   type="button"
                   className={effectiveAdjacency === 'vertex' ? 'active' : ''}
-                  onClick={() => handleAdjacencyChange('vertex')}
+                  onClick={() =>
+                    updateSettings({ adjacencyByTiling: { [currentGenerator.id]: 'vertex' } }, true)
+                  }
                 >
                   Vertex
                 </button>
                 <button
                   type="button"
                   className={effectiveAdjacency === 'edge' ? 'active' : ''}
-                  onClick={() => handleAdjacencyChange('edge')}
+                  onClick={() =>
+                    updateSettings({ adjacencyByTiling: { [currentGenerator.id]: 'edge' } }, true)
+                  }
                 >
                   Edge
                 </button>
@@ -275,19 +432,26 @@ export function App() {
             )}
           </div>
 
-          <div className="toolbar-actions">
-            <button
-              type="button"
-              className="btn"
-              onClick={() => setShowScores(true)}
+          <label className="control-field">
+            <span>Theme</span>
+            <select
+              value={settings.theme}
+              onChange={(e) => updateSettings({ theme: e.target.value as ThemeId }, false)}
+              aria-label="Theme"
             >
+              {THEME_OPTIONS.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.shortName}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <div className="toolbar-actions">
+            <button type="button" className="btn" onClick={() => setShowScores(true)}>
               High Scores
             </button>
-            <button
-              type="button"
-              className="btn"
-              onClick={() => setShowSettings(true)}
-            >
+            <button type="button" className="btn" onClick={() => setShowSettings(true)}>
               Settings
             </button>
           </div>
@@ -334,37 +498,57 @@ export function App() {
 
       <section className="hud-bar" aria-label="Game status">
         <div className="hud-group">
-          <div className="hud-stat" title="Remaining mines">
-            <span className="hud-label">Mines</span>
-            <span className="hud-value mono">{minesRemaining}</span>
-          </div>
+          {isWin95 ? (
+            <SevenSegmentDisplay value={formatLedMines(minesRemaining)} label="Remaining mines" />
+          ) : (
+            <div className="hud-stat" title="Remaining mines">
+              <span className="hud-label">Mines</span>
+              <span className="hud-value mono">{minesRemaining}</span>
+            </div>
+          )}
           <div className="hud-stat" title="Total tiles on board">
             <span className="hud-label">Tiles</span>
             <span className="hud-value mono">{game.mesh.tiles.length}</span>
           </div>
         </div>
 
-        <button
-          type="button"
-          className={`btn-reset status-${game.status}`}
-          onClick={() => startFreshGame(settings)}
-          title="New Game"
-        >
-          <span className="reset-icon">{statusEmoji}</span>
-          <span>
-            {game.status === 'won'
-              ? 'You Win! New Game'
-              : game.status === 'lost'
-                ? 'Boom! Try Again'
-                : 'New Game'}
-          </span>
-        </button>
+        {isWin95 ? (
+          <button
+            type="button"
+            className={`btn-smiley status-${game.status}`}
+            onClick={() => startFreshGame(settings)}
+            title="New Game"
+            aria-label="New Game"
+          >
+            {smileyFace}
+          </button>
+        ) : (
+          <button
+            type="button"
+            className={`btn-reset status-${game.status}`}
+            onClick={() => startFreshGame(settings)}
+            title="New Game"
+          >
+            <span className="reset-icon">{statusIcon}</span>
+            <span>
+              {game.status === 'won'
+                ? 'You Win! New Game'
+                : game.status === 'lost'
+                  ? 'Boom! Try Again'
+                  : 'New Game'}
+            </span>
+          </button>
+        )}
 
         <div className="hud-group">
-          <div className="hud-stat" title="Elapsed time">
-            <span className="hud-label">Time</span>
-            <span className="hud-value mono">{formatTimeMs(elapsedMs)}</span>
-          </div>
+          {isWin95 ? (
+            <SevenSegmentDisplay value={formatLedClock(elapsedMs)} label="Elapsed time" />
+          ) : (
+            <div className="hud-stat" title="Elapsed time">
+              <span className="hud-label">Time</span>
+              <span className="hud-value mono">{formatTimeMs(elapsedMs)}</span>
+            </div>
+          )}
 
           <button
             type="button"
@@ -382,6 +566,15 @@ export function App() {
             title="Fit board to viewport"
           >
             Fit View
+          </button>
+
+          <button
+            type="button"
+            className="btn btn-compact"
+            onClick={handleCopyBoardLink}
+            title="Copy shareable link to this exact board & seed"
+          >
+            {copiedLink ? '✓ Copied!' : 'Share Seed'}
           </button>
         </div>
       </section>
@@ -407,19 +600,28 @@ export function App() {
       <main className="board-stage">
         <BoardCanvas
           state={game}
+          theme={settings.theme}
           highlightNeighbors={settings.highlightNeighbors}
           touchFlagMode={touchFlagMode}
           resetViewNonce={resetViewNonce}
           onReveal={handleReveal}
           onFlag={handleFlag}
           onChord={handleChord}
+          onHoverChange={setHoveredTileId}
+          onBoardPressChange={setIsBoardPressed}
         />
       </main>
 
       <footer className="footer-bar">
-        <span>{currentGenerator.description}</span>
+        <span className="footer-left">
+          {hoveredInfo ? (
+            <strong className="hover-readout">{hoveredInfo}</strong>
+          ) : (
+            currentGenerator.description
+          )}
+        </span>
         <span>
-          Left-click: Reveal / Chord · Right-click: Flag · Middle-click: Chord · Scroll: Zoom · Drag: Pan
+          Left: Reveal/Chord · Right: Flag · Middle or L+R: Chord Preview · Scroll: Zoom · Drag: Pan
         </span>
       </footer>
 

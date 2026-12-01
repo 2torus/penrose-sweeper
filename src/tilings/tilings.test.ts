@@ -113,4 +113,87 @@ describe('Tiling generators', () => {
       expect(t.edgeNeighbors.length).toBeLessThanOrEqual(4);
     }
   });
+
+  it('Trihexagonal (Kagome) interior hexagons have 6 edge neighbors and triangles have 3', () => {
+    const mesh = getTilingGenerator('trihexagonal').generate({
+      targetTileCount: 150,
+      aspectRatio: 1.5,
+    });
+    const hexes = mesh.tiles.filter((t) => t.tileType === 'hex');
+    const tris = mesh.tiles.filter((t) => t.tileType.startsWith('tri-'));
+    expect(hexes.length).toBeGreaterThan(25);
+    expect(tris.length).toBeGreaterThan(50);
+    expect(hexes.filter((t) => t.edgeNeighbors.length === 6).length).toBeGreaterThan(10);
+    expect(tris.filter((t) => t.edgeNeighbors.length === 3).length).toBeGreaterThan(25);
+  });
+
+  it('Truncated Square interior octagons have 8 edge neighbors and squares have 4', () => {
+    const mesh = getTilingGenerator('truncated-square').generate({
+      targetTileCount: 150,
+      aspectRatio: 1.5,
+    });
+    const octs = mesh.tiles.filter((t) => t.tileType === 'octagon');
+    const sqs = mesh.tiles.filter((t) => t.tileType === 'square');
+    expect(octs.length).toBeGreaterThan(40);
+    expect(sqs.length).toBeGreaterThan(40);
+    expect(octs.filter((t) => t.edgeNeighbors.length === 8).length).toBeGreaterThan(20);
+    expect(sqs.filter((t) => t.edgeNeighbors.length === 4).length).toBeGreaterThan(20);
+  });
+
+  it('Snub Square interior squares have 4 edge neighbors and triangles have 3', () => {
+    const mesh = getTilingGenerator('snub-square').generate({
+      targetTileCount: 150,
+      aspectRatio: 1.5,
+    });
+    const sqs = mesh.tiles.filter((t) => t.tileType.startsWith('square'));
+    const tris = mesh.tiles.filter((t) => t.tileType.startsWith('tri-'));
+    expect(sqs.length).toBeGreaterThan(30);
+    expect(tris.length).toBeGreaterThan(60);
+    expect(sqs.filter((t) => t.edgeNeighbors.length === 4).length).toBeGreaterThan(15);
+    expect(tris.filter((t) => t.edgeNeighbors.length === 3).length).toBeGreaterThan(30);
+  });
+
+  it('Cairo Pentagonal tiles are all pentagons with 5-edge interior tiles', () => {
+    const mesh = getTilingGenerator('cairo-pentagonal').generate({
+      targetTileCount: 150,
+      aspectRatio: 1.5,
+    });
+    for (const t of mesh.tiles) {
+      expect(t.vertices.length).toBe(5);
+      expect(t.edgeNeighbors.length).toBeLessThanOrEqual(5);
+    }
+    const interior = mesh.tiles.filter((t) => t.edgeNeighbors.length === 5);
+    expect(interior.length).toBeGreaterThan(mesh.tiles.length * 0.6);
+  });
+
+  it('Rhombille tiles are all 4-sided rhombs with 4-edge interior tiles', () => {
+    const mesh = getTilingGenerator('rhombille').generate({
+      targetTileCount: 150,
+      aspectRatio: 1.5,
+    });
+    for (const t of mesh.tiles) {
+      expect(t.vertices.length).toBe(4);
+      expect(t.edgeNeighbors.length).toBeLessThanOrEqual(4);
+    }
+    const interior = mesh.tiles.filter((t) => t.edgeNeighbors.length === 4);
+    expect(interior.length).toBeGreaterThan(mesh.tiles.length * 0.6);
+  });
+
+  it('Ammann-Beenker contains both squares and rhombs with 4-edge interior tiles and zero cracks', () => {
+    const mesh = getTilingGenerator('ammann-beenker').generate({
+      targetTileCount: 150,
+      aspectRatio: 1.5,
+      seed: 77,
+    });
+    const sqs = mesh.tiles.filter((t) => t.tileType === 'ab-square');
+    const rhombs = mesh.tiles.filter((t) => t.tileType === 'ab-rhomb');
+    expect(sqs.length).toBeGreaterThan(20);
+    expect(rhombs.length).toBeGreaterThan(40);
+    for (const t of mesh.tiles) {
+      expect(t.vertices.length).toBe(4);
+      expect(t.edgeNeighbors.length).toBeLessThanOrEqual(4);
+    }
+    const interior = mesh.tiles.filter((t) => t.edgeNeighbors.length === 4);
+    expect(interior.length).toBeGreaterThan(mesh.tiles.length * 0.6);
+  });
 });

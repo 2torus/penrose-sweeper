@@ -1,4 +1,5 @@
 import type { DifficultyId, DifficultyPreset, FirstClickMode } from '../game/types';
+import type { ThemeId } from '../renderer/themes';
 import type { AdjacencyMode } from '../tilings/types';
 
 const SETTINGS_KEY = 'penrose-sweeper:settings:v1';
@@ -14,6 +15,7 @@ export interface UserSettings {
   readonly firstClickMode: FirstClickMode;
   readonly allowQuestionMarks: boolean;
   readonly highlightNeighbors: boolean;
+  readonly theme: ThemeId;
   readonly playerName: string;
 }
 
@@ -26,6 +28,7 @@ export const DEFAULT_SETTINGS: UserSettings = {
   firstClickMode: 'pure-random',
   allowQuestionMarks: false,
   highlightNeighbors: true,
+  theme: 'geometric',
   playerName: '',
 };
 

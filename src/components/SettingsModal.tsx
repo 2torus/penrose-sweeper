@@ -1,4 +1,5 @@
 import type { FirstClickMode } from '../game/types';
+import { THEME_OPTIONS, type ThemeId } from '../renderer/themes';
 import type { UserSettings } from '../storage/storage';
 
 interface SettingsModalProps {
@@ -37,6 +38,24 @@ export function SettingsModal({ settings, onUpdate, onClose }: SettingsModalProp
         </div>
 
         <div className="modal-body">
+          <fieldset className="settings-group">
+            <legend>Visual Theme</legend>
+            {THEME_OPTIONS.map((t) => (
+              <label key={t.id} className="radio-option">
+                <input
+                  type="radio"
+                  name="theme"
+                  checked={settings.theme === t.id}
+                  onChange={() => onUpdate({ theme: t.id as ThemeId })}
+                />
+                <span>
+                  <strong>{t.name}</strong>
+                  <small>{t.description}</small>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+
           <fieldset className="settings-group">
             <legend>First-Click Behavior</legend>
             {FIRST_CLICK_OPTIONS.map((opt) => (

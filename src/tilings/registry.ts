@@ -1,16 +1,31 @@
+import { ammannBeenkerTiling } from './ammannBeenker';
+import { cairoPentagonalTiling } from './cairoPentagonal';
 import { hexagonalTiling } from './hexagonal';
 import { penroseP2Tiling } from './penroseP2';
 import { penroseP3Tiling } from './penroseP3';
+import { rhombilleTiling } from './rhombille';
+import { snubSquareTiling } from './snubSquare';
 import { squareTiling } from './square';
 import { triangularTiling } from './triangular';
+import { trihexagonalTiling } from './trihexagonal';
+import { truncatedSquareTiling } from './truncatedSquare';
 import type { TilingGenerator } from './types';
 
 export const TILING_REGISTRY: readonly TilingGenerator[] = [
+  // Penrose & Aperiodic
+  penroseP3Tiling,
+  penroseP2Tiling,
+  ammannBeenkerTiling,
+  // Regular (Xbomb)
   squareTiling,
   triangularTiling,
   hexagonalTiling,
-  penroseP3Tiling,
-  penroseP2Tiling,
+  // Semi-Regular (Archimedean) & Dual (Laves)
+  cairoPentagonalTiling,
+  trihexagonalTiling,
+  truncatedSquareTiling,
+  snubSquareTiling,
+  rhombilleTiling,
 ];
 
 const byId = new Map<string, TilingGenerator>(

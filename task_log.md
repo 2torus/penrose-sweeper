@@ -138,3 +138,12 @@ Which new tilings, visual themes (including Windows 95 and Dark mode), and playt
 *Refs: D8*
 - Extract a typed `CanvasThemePalette` used by `boardRenderer.ts` (including optional 3D bevel rendering for Win95/Xbomb themes) synchronized with CSS `[data-theme="..."]` variables.
 - Store the current board's `seed` in React state and support initializing a game from URL query parameters on page load.
+
+---
+
+## C11 — Stage 2 Implemented and Verified
+*Refs: D8, C10*
+- Added 6 new tilings (11 total): Trihexagonal (Kagome), Truncated Square, Snub Square, Cairo Pentagonal (exact geometric dual of Snub Square), Rhombille (Tumbling Blocks), and Ammann–Beenker (8-fold octagonal aperiodic tiling via de Bruijn's 4-grid dualization).
+- Implemented 4 persisted themes (`Geometric Light`, `Geometric Dark`, `Classic Windows (95)` with polygonal 3D bevels, classic `🙂/😮/😵/😎` smiley reset, and SVG 7-segment retro-digital LED clock & mine counter, and `Retro X11 / Xbomb`).
+- Implemented chord press-preview highlights, shareable board seed URLs (`?tiling=...&diff=...&adj=...&seed=...`), and hovered tile type + active neighbor count readout.
+- Verified with 49/49 passing Vitest unit tests and clean `tsc -b && vite build`.

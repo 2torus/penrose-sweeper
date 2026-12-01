@@ -2,64 +2,7 @@ import { getNeighbors } from '../game/engine';
 import type { GameState } from '../game/types';
 import type { Tile } from '../tilings/types';
 import type { Camera } from './camera';
-
-const NUMBER_COLORS: Record<number, string> = {
-  1: '#1d4ed8', // royal blue
-  2: '#15803d', // forest green
-  3: '#dc2626', // crimson
-  4: '#4338ca', // indigo
-  5: '#991b1b', // maroon
-  6: '#0f766e', // teal
-  7: '#1e293b', // charcoal
-  8: '#475569', // slate
-  9: '#7c2d12', // burnt umber
-  10: '#6b21a8', // purple
-  11: '#be185d', // magenta
-  12: '#0369a1', // deep sky
-};
-
-function getNumberColor(n: number): string {
-  return NUMBER_COLORS[n] ?? '#0f172a';
-}
-
-function getUnrevealedFill(tileType: string, isHovered: boolean, isNeighborHighlight: boolean): string {
-  if (isHovered) {
-    return '#b6cbe2';
-  }
-  if (isNeighborHighlight) {
-    return '#c5d7ea';
-  }
-  switch (tileType) {
-    case 'thick-rhomb':
-    case 'kite':
-      return '#cbd8e6';
-    case 'thin-rhomb':
-    case 'dart':
-      return '#dce6f0';
-    case 'tri-up':
-      return '#cfdbe8';
-    case 'tri-down':
-      return '#d9e3ee';
-    default:
-      return '#d4dfeb';
-  }
-}
-
-function getRevealedFill(tileType: string, isNeighborHighlight: boolean): string {
-  if (isNeighborHighlight) {
-    return '#edf4fc';
-  }
-  switch (tileType) {
-    case 'thick-rhomb':
-    case 'kite':
-      return '#f8fafc';
-    case 'thin-rhomb':
-    case 'dart':
-      return '#f1f5f9';
-    default:
-      return '#f8fafc';
-  }
-}
+import { getThemePalette, type CanvasThemePalette, type ThemeId } from './themes';
 
 function tracePolygon(ctx: CanvasRenderingContext2D, tile: Tile): void {
   const verts = tile.vertices;
@@ -71,12 +14,67 @@ function tracePolygon(ctx: CanvasRenderingContext2D, tile: Tile): void {
   ctx.closePath();
 }
 
-function drawFlag(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number): void {
+/**
+ * Draws a subtle 3D polygonal bevel along the interior edges of an unrevealed tile
+ * for retro Win95 / Xbomb themes: edges facing top-left get a bright highlight,
+ * edges facing bottom-right get a dark shadow.
+ */
+function drawPolygonBevel(
+  ctx: CanvasRenderingContext2D,
+  tile: Tile,
+  palette: CanvasThemePalette,
+  scale: number,
+): void {
+  const verts = tile.vertices;
+  const n = verts.length;
+  const cx = tile.centroid.x;
+  const cy = tile.centroid.y;
+  const inset = Math.min(0.14, 2.0 / Math.max(12, scale * tile.labelRadius));
+  const lineW = Math.max(1.1, Math.min(2.2, scale * 0.055)) / scale;
+
+  ctx.save();
+  ctx.lineWidth = lineW;
+  ctx.lineCap = 'round';
+
+  for (let i = 0; i < n; i++) {
+    const a = verts[i];
+    const b = verts[(i + 1) % n];
+    // Outward normal for CCW polygon edge a->b is (dy, -dx) in standard coords;
+    // in screen Y-down coords, CCW in math coords has centroid to one side, so compute
+    // outward normal directly away from centroid.
+    const mx = (a.x + b.x) * 0.5;
+    const my = (a.y + b.y) * 0.5;
+    const nx = mx - cx;
+    const ny = my - cy;
+
+    // Light comes from top-left (-1, -1)
+    const isLit = nx + ny < 0;
+    ctx.strokeStyle = isLit ? palette.bevelLight : palette.bevelDark;
+
+    const ax = a.x + (cx - a.x) * inset;
+    const ay = a.y + (cy - a.y) * inset;
+    const bx = b.x + (cx - b.x) * inset;
+    const by = b.y + (cy - b.y) * inset;
+
+    ctx.beginPath();
+    ctx.moveTo(ax, ay);
+    ctx.lineTo(bx, by);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawFlag(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  r: number,
+  palette: CanvasThemePalette,
+): void {
   ctx.save();
   ctx.translate(cx, cy);
 
-  // Pole
-  ctx.strokeStyle = '#1e293b';
+  ctx.strokeStyle = palette.flagPole;
   ctx.lineWidth = Math.max(1.2, r * 0.16);
   ctx.lineCap = 'round';
   ctx.beginPath();
@@ -84,14 +82,12 @@ function drawFlag(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: numb
   ctx.lineTo(-r * 0.18, -r * 0.52);
   ctx.stroke();
 
-  // Base
   ctx.beginPath();
   ctx.moveTo(-r * 0.45, r * 0.52);
   ctx.lineTo(r * 0.25, r * 0.52);
   ctx.stroke();
 
-  // Pennant
-  ctx.fillStyle = '#e11d48';
+  ctx.fillStyle = palette.flagPennant;
   ctx.beginPath();
   ctx.moveTo(-r * 0.14, -r * 0.52);
   ctx.lineTo(r * 0.56, -r * 0.18);
@@ -102,12 +98,17 @@ function drawFlag(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: numb
   ctx.restore();
 }
 
-function drawMine(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number): void {
+function drawMine(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  r: number,
+  palette: CanvasThemePalette,
+): void {
   ctx.save();
   ctx.translate(cx, cy);
 
-  // Spikes
-  ctx.strokeStyle = '#0f172a';
+  ctx.strokeStyle = palette.mineColor;
   ctx.lineWidth = Math.max(1.2, r * 0.16);
   ctx.lineCap = 'round';
   for (let i = 0; i < 4; i++) {
@@ -120,14 +121,12 @@ function drawMine(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: numb
     ctx.stroke();
   }
 
-  // Body
-  ctx.fillStyle = '#0f172a';
+  ctx.fillStyle = palette.mineColor;
   ctx.beginPath();
   ctx.arc(0, 0, r * 0.42, 0, Math.PI * 2);
   ctx.fill();
 
-  // Highlight glint
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = palette.mineGlint;
   ctx.beginPath();
   ctx.arc(-r * 0.14, -r * 0.14, r * 0.12, 0, Math.PI * 2);
   ctx.fill();
@@ -135,10 +134,16 @@ function drawMine(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: numb
   ctx.restore();
 }
 
-function drawWrongFlagCross(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number): void {
+function drawWrongFlagCross(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  r: number,
+  palette: CanvasThemePalette,
+): void {
   ctx.save();
   ctx.translate(cx, cy);
-  ctx.strokeStyle = '#dc2626';
+  ctx.strokeStyle = palette.wrongFlagColor;
   ctx.lineWidth = Math.max(1.8, r * 0.2);
   ctx.lineCap = 'round';
   const s = r * 0.55;
@@ -154,6 +159,8 @@ function drawWrongFlagCross(ctx: CanvasRenderingContext2D, cx: number, cy: numbe
 export interface RenderOptions {
   readonly hoveredTileId: number | null;
   readonly highlightNeighbors: boolean;
+  readonly chordPreviewIds: ReadonlySet<number>;
+  readonly theme: ThemeId;
 }
 
 export function renderBoard(
@@ -164,11 +171,12 @@ export function renderBoard(
   state: GameState,
   options: RenderOptions,
 ): void {
+  const palette = getThemePalette(options.theme);
+
   ctx.save();
   ctx.clearRect(0, 0, width, height);
 
-  // Subtle geometric paper background
-  ctx.fillStyle = '#eef2f7';
+  ctx.fillStyle = palette.background;
   ctx.fillRect(0, 0, width, height);
 
   const neighborSet = new Set<number>();
@@ -195,37 +203,55 @@ export function renderBoard(
     const isExploded = state.explodedTileId === id;
     const isHovered = options.hoveredTileId === id;
     const isNeighbor = neighborSet.has(id);
+    const isChordPreview = options.chordPreviewIds.has(id);
 
     tracePolygon(ctx, tile);
 
     if (isExploded) {
-      ctx.fillStyle = '#fca5a5';
+      ctx.fillStyle = palette.explodedFill;
     } else if (isLost && isMine && state.marks[id] !== 'flag') {
-      ctx.fillStyle = '#fee2e2';
+      ctx.fillStyle = palette.lostMineFill;
+    } else if (isChordPreview) {
+      ctx.fillStyle = palette.chordPreviewFill;
     } else if (isRevealed) {
-      ctx.fillStyle = getRevealedFill(tile.tileType, isNeighbor);
+      ctx.fillStyle = palette.revealedFill(tile.tileType, isNeighbor);
     } else {
-      ctx.fillStyle = getUnrevealedFill(tile.tileType, isHovered, isNeighbor);
+      ctx.fillStyle = palette.unrevealedFill(tile.tileType, isHovered, isNeighbor);
     }
     ctx.fill();
 
-    ctx.strokeStyle = isRevealed ? '#cbd5e1' : '#7b93ad';
+    // 3D beveled raised edges for unrevealed tiles on Win95 / Xbomb themes
+    if (palette.bevel3d && !isRevealed && !isChordPreview && !(isLost && isMine)) {
+      drawPolygonBevel(ctx, tile, palette, camera.scale);
+    }
+
+    ctx.strokeStyle = isRevealed ? palette.borderRevealed : palette.borderUnrevealed;
     ctx.lineWidth = strokeWidth;
     ctx.stroke();
+  }
+
+  // Chord press-preview outlines
+  if (options.chordPreviewIds.size > 0) {
+    ctx.strokeStyle = palette.chordPreviewStroke;
+    ctx.lineWidth = 2.0 / camera.scale;
+    for (const cid of options.chordPreviewIds) {
+      tracePolygon(ctx, state.mesh.tiles[cid]);
+      ctx.stroke();
+    }
   }
 
   // Highlight hovered tile & active neighbors border subtly on top
   if (options.hoveredTileId !== null) {
     if (options.highlightNeighbors) {
-      ctx.strokeStyle = 'rgba(37, 99, 235, 0.35)';
-      ctx.lineWidth = (1.6) / camera.scale;
+      ctx.strokeStyle = palette.neighborStroke;
+      ctx.lineWidth = 1.6 / camera.scale;
       for (const nb of neighborSet) {
         tracePolygon(ctx, state.mesh.tiles[nb]);
         ctx.stroke();
       }
     }
-    ctx.strokeStyle = '#2563eb';
-    ctx.lineWidth = (2.1) / camera.scale;
+    ctx.strokeStyle = palette.hoverStroke;
+    ctx.lineWidth = 2.1 / camera.scale;
     tracePolygon(ctx, state.mesh.tiles[options.hoveredTileId]);
     ctx.stroke();
   }
@@ -249,17 +275,17 @@ export function renderBoard(
     const mark = state.marks[id];
 
     if (isLost && isMine && mark !== 'flag') {
-      drawMine(ctx, sx, sy, Math.min(pixelRadius * 0.9, 18));
+      drawMine(ctx, sx, sy, Math.min(pixelRadius * 0.9, 18), palette);
     } else if (isLost && !isMine && mark === 'flag') {
-      drawFlag(ctx, sx, sy, Math.min(pixelRadius * 0.85, 16));
-      drawWrongFlagCross(ctx, sx, sy, Math.min(pixelRadius * 0.9, 16));
+      drawFlag(ctx, sx, sy, Math.min(pixelRadius * 0.85, 16), palette);
+      drawWrongFlagCross(ctx, sx, sy, Math.min(pixelRadius * 0.9, 16), palette);
     } else if (!isRevealed) {
       if (mark === 'flag') {
-        drawFlag(ctx, sx, sy, Math.min(pixelRadius * 0.85, 16));
+        drawFlag(ctx, sx, sy, Math.min(pixelRadius * 0.85, 16), palette);
       } else if (mark === 'question') {
         const fontSize = Math.max(9, Math.min(pixelRadius * 1.35, 24));
         ctx.font = `700 ${fontSize}px ui-sans-serif, system-ui, -apple-system, sans-serif`;
-        ctx.fillStyle = '#475569';
+        ctx.fillStyle = palette.questionColor;
         ctx.fillText('?', sx, sy + 0.5);
       }
     } else if (!isMine) {
@@ -267,7 +293,7 @@ export function renderBoard(
       if (count > 0) {
         const fontSize = Math.max(9, Math.min(pixelRadius * 1.4, 26));
         ctx.font = `700 ${fontSize}px ui-sans-serif, system-ui, -apple-system, sans-serif`;
-        ctx.fillStyle = getNumberColor(count);
+        ctx.fillStyle = palette.numberColors[count] ?? palette.defaultNumberColor;
         ctx.fillText(String(count), sx, sy + 0.5);
       }
     }

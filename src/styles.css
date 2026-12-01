@@ -18,6 +18,63 @@
   --shadow-md: 0 10px 30px rgba(15, 23, 42, 0.14);
 }
 
+[data-theme='dark'] {
+  --bg-page: #0b1120;
+  --bg-surface: #111b2e;
+  --bg-subtle: #1e293b;
+  --border-color: #2c3c55;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --accent: #3b82f6;
+  --accent-hover: #60a5fa;
+  --accent-soft: #172554;
+  --danger: #f87171;
+  --danger-soft: #451a1a;
+  --success: #4ade80;
+  --success-soft: #143625;
+  --radius: 8px;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.6);
+}
+
+[data-theme='win95'] {
+  --bg-page: #c0c0c0;
+  --bg-surface: #c0c0c0;
+  --bg-subtle: #b4b4b4;
+  --border-color: #808080;
+  --text-primary: #000000;
+  --text-secondary: #222222;
+  --accent: #000080;
+  --accent-hover: #0000a8;
+  --accent-soft: #d4d0c8;
+  --danger: #cc0000;
+  --danger-soft: #f3c2c2;
+  --success: #006600;
+  --success-soft: #c2e5c2;
+  --radius: 0px;
+  --shadow-sm: none;
+  --shadow-md: 4px 4px 0 rgba(0, 0, 0, 0.35);
+}
+
+[data-theme='xbomb'] {
+  --bg-page: #5e6b73;
+  --bg-surface: #8f9ea8;
+  --bg-subtle: #7a8a94;
+  --border-color: #3c464d;
+  --text-primary: #0d1215;
+  --text-secondary: #243038;
+  --accent: #254e70;
+  --accent-hover: #1b3b56;
+  --accent-soft: #a3b2bc;
+  --danger: #9e1b1b;
+  --danger-soft: #d6a4a4;
+  --success: #145c2f;
+  --success-soft: #a5ccb3;
+  --radius: 2px;
+  --shadow-sm: none;
+  --shadow-md: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
 *,
 *::before,
 *::after {
@@ -34,6 +91,14 @@ body,
     sans-serif;
   color: var(--text-primary);
   background: var(--bg-page);
+}
+
+[data-theme='win95'] body {
+  font-family: 'MS Sans Serif', Tahoma, 'Segoe UI', sans-serif;
+}
+
+[data-theme='xbomb'] body {
+  font-family: ui-monospace, 'DejaVu Sans Mono', Menlo, Consolas, monospace;
 }
 
 .app-shell {
@@ -56,6 +121,11 @@ body,
   z-index: 10;
 }
 
+[data-theme='win95'] .top-bar {
+  border-bottom: 2px solid #808080;
+  box-shadow: inset 0 1px 0 #ffffff;
+}
+
 .brand {
   display: flex;
   align-items: center;
@@ -72,6 +142,12 @@ body,
   background: var(--accent-soft);
   color: var(--accent);
   font-size: 1.25rem;
+}
+
+[data-theme='win95'] .brand-mark {
+  background: #000080;
+  color: #ffffff;
+  border: 2px outset #ffffff;
 }
 
 .brand h1 {
@@ -91,14 +167,14 @@ body,
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 12px;
+  gap: 10px 12px;
 }
 
 .control-field {
   display: flex;
   flex-direction: column;
   gap: 3px;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 600;
   color: var(--text-secondary);
   text-transform: uppercase;
@@ -113,9 +189,15 @@ body,
   border-radius: var(--radius);
   background: var(--bg-surface);
   color: var(--text-primary);
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   font-weight: 500;
   cursor: pointer;
+}
+
+[data-theme='win95'] .control-field select,
+[data-theme='win95'] .scores-filters select {
+  background: #ffffff;
+  border: 2px inset #ffffff;
 }
 
 .segmented {
@@ -172,7 +254,7 @@ body,
   border-radius: var(--radius);
   background: var(--bg-surface);
   color: var(--text-primary);
-  font-size: 0.84rem;
+  font-size: 0.83rem;
   font-weight: 600;
   cursor: pointer;
   transition: background 0.12s, border-color 0.12s;
@@ -180,6 +262,28 @@ body,
 
 .btn:hover {
   background: var(--bg-subtle);
+}
+
+[data-theme='win95'] .btn {
+  background: #c0c0c0;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #404040;
+  border-bottom: 2px solid #404040;
+}
+
+[data-theme='win95'] .btn:active {
+  border-top: 2px solid #404040;
+  border-left: 2px solid #404040;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+}
+
+[data-theme='xbomb'] .btn {
+  border-top: 2px solid #c9d4db;
+  border-left: 2px solid #c9d4db;
+  border-right: 2px solid #3c464d;
+  border-bottom: 2px solid #3c464d;
 }
 
 .btn-primary {
@@ -192,21 +296,26 @@ body,
   background: var(--accent-hover);
 }
 
+[data-theme='win95'] .btn-primary {
+  background: #000080;
+  color: #ffffff;
+}
+
 .btn-compact {
   height: 30px;
   padding: 0 10px;
-  font-size: 0.8rem;
+  font-size: 0.79rem;
 }
 
 .btn-flag-active {
   background: var(--danger-soft);
-  border-color: #fca5a5;
+  border-color: var(--danger);
   color: var(--danger);
 }
 
 .btn-danger-subtle {
   color: var(--danger);
-  border-color: #fecaca;
+  border-color: var(--danger);
 }
 
 .btn-danger-subtle:hover {
@@ -257,6 +366,13 @@ body,
   border-bottom: 1px solid var(--border-color);
 }
 
+[data-theme='win95'] .hud-bar {
+  background: #c0c0c0;
+  border-top: 2px solid #ffffff;
+  border-bottom: 2px solid #808080;
+  padding: 6px 18px;
+}
+
 .hud-group {
   display: flex;
   align-items: center;
@@ -290,6 +406,64 @@ body,
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
+/* Retro 7-segment LED Display (Classic Windows) */
+.led-bezel {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 7px;
+  background: #0a0404;
+  border-top: 2px solid #404040;
+  border-left: 2px solid #404040;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+}
+
+.led-digit {
+  width: 15px;
+  height: 26px;
+  display: block;
+}
+
+.led-colon {
+  width: 7px;
+  height: 26px;
+  display: block;
+}
+
+.led-on {
+  fill: #ff1e1e;
+  filter: drop-shadow(0 0 2px rgba(255, 30, 30, 0.75));
+}
+
+.led-off {
+  fill: #350909;
+}
+
+.btn-smiley {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.45rem;
+  line-height: 1;
+  background: #c0c0c0;
+  border-top: 3px solid #ffffff;
+  border-left: 3px solid #ffffff;
+  border-right: 3px solid #404040;
+  border-bottom: 3px solid #404040;
+  cursor: pointer;
+}
+
+.btn-smiley:active {
+  border-top: 3px solid #404040;
+  border-left: 3px solid #404040;
+  border-right: 3px solid #ffffff;
+  border-bottom: 3px solid #ffffff;
+}
+
 .btn-reset {
   display: inline-flex;
   align-items: center;
@@ -312,13 +486,13 @@ body,
 
 .btn-reset.status-won {
   background: var(--success-soft);
-  border-color: #86efac;
+  border-color: var(--success);
   color: var(--success);
 }
 
 .btn-reset.status-lost {
   background: var(--danger-soft);
-  border-color: #fca5a5;
+  border-color: var(--danger);
   color: var(--danger);
 }
 
@@ -334,7 +508,7 @@ body,
   padding: 7px 16px;
   background: var(--success-soft);
   color: var(--success);
-  border-bottom: 1px solid #86efac;
+  border-bottom: 1px solid var(--success);
   font-size: 0.88rem;
 }
 
@@ -371,11 +545,15 @@ body,
   color: var(--text-secondary);
 }
 
+.hover-readout {
+  color: var(--accent);
+}
+
 /* Modals */
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.45);
+  background: rgba(15, 23, 42, 0.55);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -385,29 +563,45 @@ body,
 
 .modal-card {
   width: 100%;
-  max-width: 460px;
+  max-width: 480px;
   background: var(--bg-surface);
-  border-radius: 12px;
+  border-radius: calc(var(--radius) + 2px);
   box-shadow: var(--shadow-md);
   border: 1px solid var(--border-color);
   overflow: hidden;
 }
 
+[data-theme='win95'] .modal-card {
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #404040;
+  border-bottom: 2px solid #404040;
+}
+
 .modal-card-wide {
-  max-width: 560px;
+  max-width: 580px;
 }
 
 .modal-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 18px;
+  padding: 12px 18px;
   border-bottom: 1px solid var(--border-color);
+}
+
+[data-theme='win95'] .modal-header {
+  background: #000080;
+  color: #ffffff;
+}
+
+[data-theme='win95'] .modal-header .btn-icon {
+  color: #ffffff;
 }
 
 .modal-header h2 {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 1.02rem;
 }
 
 .modal-body {
@@ -415,7 +609,7 @@ body,
   display: flex;
   flex-direction: column;
   gap: 16px;
-  max-height: 70vh;
+  max-height: 72vh;
   overflow-y: auto;
 }
 
@@ -439,7 +633,7 @@ body,
 }
 
 .settings-group legend {
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -465,13 +659,13 @@ body,
   display: flex;
   flex-direction: column;
   gap: 2px;
-  font-size: 0.88rem;
+  font-size: 0.87rem;
 }
 
 .radio-option small,
 .checkbox-option small {
   color: var(--text-secondary);
-  font-size: 0.78rem;
+  font-size: 0.77rem;
 }
 
 .text-option {
@@ -487,6 +681,8 @@ body,
   padding: 0 10px;
   border: 1px solid var(--border-color);
   border-radius: var(--radius);
+  background: var(--bg-page);
+  color: var(--text-primary);
   font-size: 0.9rem;
 }
 
