@@ -17,7 +17,6 @@ const GALLERY_TABS: readonly { id: GalleryTab; label: string }[] = [
   { id: 'regular', label: 'Regular' },
   { id: 'archimedean', label: 'Archimedean' },
   { id: 'laves', label: 'Laves Duals' },
-  { id: 'organic', label: 'Organic & Arch.' },
 ];
 
 const CATEGORY_LABELS: Record<TilingCategory, string> = {
@@ -25,7 +24,6 @@ const CATEGORY_LABELS: Record<TilingCategory, string> = {
   regular: 'Regular',
   archimedean: 'Archimedean',
   laves: 'Laves Dual',
-  organic: 'Organic / Arch.',
 };
 
 const GALLERY_COLORS: Record<string, string> = {
@@ -172,7 +170,6 @@ export function TilingPicker({ value, theme, onChange }: TilingPickerProps) {
       regular: 0,
       archimedean: 0,
       laves: 0,
-      organic: 0,
     };
     for (const g of TILING_REGISTRY) {
       counts[g.category]++;
@@ -273,7 +270,7 @@ export function TilingPicker({ value, theme, onChange }: TilingPickerProps) {
                   ref={searchRef}
                   type="search"
                   className="gallery-search"
-                  placeholder="Filter tilings (e.g. pentagon, penrose, voronoi, 3.4.6.4)…"
+                  placeholder="Filter tilings (e.g. pentagon, penrose, 3.4.6.4)…"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                 />

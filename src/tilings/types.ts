@@ -48,8 +48,7 @@ export type TilingCategory =
   | 'aperiodic'
   | 'regular'
   | 'archimedean'
-  | 'laves'
-  | 'organic';
+  | 'laves';
 
 export interface TilingGenerator {
   readonly id: string;

@@ -1,5 +1,6 @@
 import type { DifficultyId, DifficultyPreset, FirstClickMode } from '../game/types';
 import type { ThemeId } from '../renderer/themes';
+import { hasTilingGenerator } from '../tilings/registry';
 import type { AdjacencyMode } from '../tilings/types';
 
 const SETTINGS_KEY = 'penrose-sweeper:settings:v1';
@@ -61,9 +62,14 @@ export function loadSettings(): UserSettings {
     const raw = localStorage.getItem(SETTINGS_KEY);
     if (!raw) return DEFAULT_SETTINGS;
     const parsed = JSON.parse(raw) as Partial<UserSettings>;
+    const tilingId =
+      parsed.tilingId && hasTilingGenerator(parsed.tilingId)
+        ? parsed.tilingId
+        : DEFAULT_SETTINGS.tilingId;
     return {
       ...DEFAULT_SETTINGS,
       ...parsed,
+      tilingId,
       adjacencyByTiling: {
         ...DEFAULT_SETTINGS.adjacencyByTiling,
         ...(parsed.adjacencyByTiling ?? {}),

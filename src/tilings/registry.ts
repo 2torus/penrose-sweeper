@@ -4,7 +4,6 @@ import { chairTiling } from './chairTiling';
 import { einsteinHatTiling } from './einsteinHat';
 import { elongatedTriangularTiling } from './elongatedTriangular';
 import { floretPentagonalTiling } from './floretPentagonal';
-import { herringboneTiling } from './herringbone';
 import { hexagonalTiling } from './hexagonal';
 import {
   deltoidalTrihexagonalTiling,
@@ -23,14 +22,12 @@ import { snubSquareTiling } from './snubSquare';
 import { snubTrihexagonalTiling } from './snubTrihexagonal';
 import { spectreMonotileTiling } from './spectreMonotile';
 import { squareTiling } from './square';
-import { starAndCrossTiling } from './starAndCross';
 import { triangularTiling } from './triangular';
 import { trihexagonalTiling } from './trihexagonal';
 import { truncatedHexagonalTiling } from './truncatedHexagonal';
 import { truncatedSquareTiling } from './truncatedSquare';
 import { truncatedTrihexagonalTiling } from './truncatedTrihexagonal';
 import type { TilingGenerator } from './types';
-import { voronoiTiling } from './voronoiTiling';
 
 export const TILING_REGISTRY: readonly TilingGenerator[] = [
   // Aperiodic & Substitution (8)
@@ -64,20 +61,16 @@ export const TILING_REGISTRY: readonly TilingGenerator[] = [
   tetrakisSquareTiling,
   prismaticPentagonalTiling,
   triakisTriangularTiling,
-  // Organic & Architectural (3)
-  voronoiTiling,
-  starAndCrossTiling,
-  herringboneTiling,
 ];
 
 const byId = new Map<string, TilingGenerator>(
   TILING_REGISTRY.map((g) => [g.id, g]),
 );
 
+export function hasTilingGenerator(id: string): boolean {
+  return byId.has(id);
+}
+
 export function getTilingGenerator(id: string): TilingGenerator {
-  const gen = byId.get(id);
-  if (!gen) {
-    throw new Error(`Unknown tiling id: ${id}`);
-  }
-  return gen;
+  return byId.get(id) ?? penroseP3Tiling;
 }
