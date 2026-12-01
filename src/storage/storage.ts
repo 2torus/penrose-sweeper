@@ -5,7 +5,14 @@ import type { AdjacencyMode } from '../tilings/types';
 
 const SETTINGS_KEY = 'penrose-sweeper:settings:v1';
 const SCORES_KEY = 'penrose-sweeper:highscores:v1';
+const INTRO_KEY = 'penrose-sweeper:intro:v1';
 const MAX_SCORES_PER_KEY = 10;
+export const INTRO_VERSION = 1;
+
+export interface IntroState {
+  readonly version: number;
+  readonly seenAt: string;
+}
 
 export interface UserSettings {
   readonly tilingId: string;
@@ -150,4 +157,36 @@ export function clearHighScores(key?: string): void {
   const store = loadAllScores();
   delete store[key];
   saveAllScores(store);
+}
+
+export function loadIntroState(): IntroState | null {
+  try {
+    const raw = localStorage.getItem(INTRO_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<IntroState>;
+    if (typeof parsed.version !== 'number' || typeof parsed.seenAt !== 'string') {
+      return null;
+    }
+    return { version: parsed.version, seenAt: parsed.seenAt };
+  } catch {
+    return null;
+  }
+}
+
+export function hasSeenIntro(): boolean {
+  const state = loadIntroState();
+  return state !== null && state.version >= INTRO_VERSION;
+}
+
+export function markIntroSeen(now: Date = new Date()): IntroState {
+  const state: IntroState = {
+    version: INTRO_VERSION,
+    seenAt: now.toISOString(),
+  };
+  try {
+    localStorage.setItem(INTRO_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage quota/privacy errors
+  }
+  return state;
 }

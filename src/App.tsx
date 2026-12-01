@@ -8,6 +8,7 @@ import {
 } from './audio/sfx';
 import { BoardCanvas } from './components/BoardCanvas';
 import { formatTimeMs, HighScoresModal } from './components/HighScoresModal';
+import { IntroOverlay } from './components/IntroOverlay';
 import { SettingsModal } from './components/SettingsModal';
 import { SevenSegmentDisplay } from './components/SevenSegmentDisplay';
 import { TilingPicker } from './components/TilingPicker';
@@ -21,8 +22,10 @@ import {
 } from './game/types';
 import { THEME_OPTIONS, type ThemeId } from './renderer/themes';
 import {
+  hasSeenIntro,
   loadSettings,
   makeHighScoreKey,
+  markIntroSeen,
   recordHighScore,
   saveSettings,
   type UserSettings,
@@ -108,12 +111,14 @@ function formatLedClock(ms: number): string {
 function parseInitialParams(base: UserSettings): {
   settings: UserSettings;
   seed: number;
+  hasExplicitSeed: boolean;
 } {
   const fallbackSeed = Math.floor(Math.random() * 1e9);
   try {
     const params = new URLSearchParams(window.location.search);
-    if (!params.has('tiling') && !params.has('seed')) {
-      return { settings: base, seed: fallbackSeed };
+    const hasExplicitSeed = params.has('seed');
+    if (!params.has('tiling') && !hasExplicitSeed) {
+      return { settings: base, seed: fallbackSeed, hasExplicitSeed: false };
     }
 
     let next = { ...base, adjacencyByTiling: { ...base.adjacencyByTiling } };
@@ -152,9 +157,9 @@ function parseInitialParams(base: UserSettings): {
         ? Math.floor(seedParam)
         : fallbackSeed;
 
-    return { settings: next, seed };
+    return { settings: next, seed, hasExplicitSeed };
   } catch {
-    return { settings: base, seed: fallbackSeed };
+    return { settings: base, seed: fallbackSeed, hasExplicitSeed: false };
   }
 }
 
@@ -202,6 +207,10 @@ export function App() {
   const [resetViewNonce, setResetViewNonce] = useState(0);
   const [showSettings, setShowSettings] = useState(false);
   const [showScores, setShowScores] = useState(false);
+  const [showIntro, setShowIntro] = useState<boolean>(
+    () => !initialBoot.hasExplicitSeed && !hasSeenIntro(),
+  );
+  const [introReopen, setIntroReopen] = useState(false);
   const [hoveredTileId, setHoveredTileId] = useState<number | null>(null);
   const [isBoardPressed, setIsBoardPressed] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
@@ -381,10 +390,15 @@ export function App() {
     [settings.soundEnabled],
   );
 
+  const handleDismissIntro = useCallback(() => {
+    markIntroSeen();
+    setShowIntro(false);
+  }, []);
+
   // Keyboard shortcuts: R = New Game, F = Fit View, Space = Flag / Chord hovered tile
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (showSettings || showScores) return;
+      if (showSettings || showScores || showIntro) return;
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -409,6 +423,7 @@ export function App() {
   }, [
     showSettings,
     showScores,
+    showIntro,
     settings,
     hoveredTileId,
     game.revealed,
@@ -469,7 +484,7 @@ export function App() {
         </div>
 
         <div className="controls-bar">
-          <div className="control-field">
+          <div className="control-field" data-intro-target="tiling">
             <span>Tiling</span>
             <TilingPicker
               value={settings.tilingId}
@@ -497,7 +512,7 @@ export function App() {
             </select>
           </label>
 
-          <div className="control-field">
+          <div className="control-field" data-intro-target="neighbors">
             <span>Neighbors</span>
             {currentGenerator.hasDistinctAdjacency ? (
               <div className="segmented" role="group" aria-label="Adjacency mode">
@@ -525,7 +540,7 @@ export function App() {
             )}
           </div>
 
-          <label className="control-field">
+          <label className="control-field" data-intro-target="theme">
             <span>Theme</span>
             <select
               value={settings.theme}
@@ -547,8 +562,25 @@ export function App() {
             <button type="button" className="btn" onClick={() => setShowScores(true)}>
               High Scores
             </button>
-            <button type="button" className="btn" onClick={() => setShowSettings(true)}>
+            <button
+              type="button"
+              className="btn"
+              data-intro-target="settings"
+              onClick={() => setShowSettings(true)}
+            >
               Settings
+            </button>
+            <button
+              type="button"
+              className="btn btn-help"
+              onClick={() => {
+                setIntroReopen(true);
+                setShowIntro(true);
+              }}
+              title="Quick Tour & Controls"
+              aria-label="Quick Tour & Controls"
+            >
+              ?
             </button>
             <a
               className="btn btn-link"
@@ -719,7 +751,7 @@ export function App() {
         </div>
       )}
 
-      <main className="board-stage">
+      <main className="board-stage" data-intro-target="board">
         <BoardCanvas
           state={game}
           theme={settings.theme}
@@ -771,6 +803,10 @@ export function App() {
           highlightEntryId={lastWinRecord?.entryId ?? null}
           onClose={() => setShowScores(false)}
         />
+      )}
+
+      {showIntro && (
+        <IntroOverlay isReopen={introReopen} onDismiss={handleDismissIntro} />
       )}
     </div>
   );
