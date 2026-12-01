@@ -75,52 +75,155 @@ function tracePolygon(ctx: CanvasRenderingContext2D, tile: Tile): void {
 }
 
 /**
- * Draws a subtle 3D polygonal bevel along the interior edges of an unrevealed tile
- * for retro Win95 / Xbomb themes: edges facing top-left get a bright highlight,
- * edges facing bottom-right get a dark shadow.
+ * Draws a chunky, sculptural 3D raised polygonal tile with tall mitered trapezoidal
+ * bevel faces shaded by per-face perpendicular linear gradients (gradually ramping from
+ * the outer base edge up into the raised top plateau) and directional top-left lighting.
  */
 function drawPolygonBevel(
   ctx: CanvasRenderingContext2D,
   tile: Tile,
-  palette: CanvasThemePalette,
+  baseFill: string,
   scale: number,
 ): void {
   const verts = tile.vertices;
   const n = verts.length;
   const cx = tile.centroid.x;
   const cy = tile.centroid.y;
-  const inset = Math.min(0.14, 2.0 / Math.max(12, scale * tile.labelRadius));
-  const lineW = Math.max(1.1, Math.min(2.2, scale * 0.055)) / scale;
+
+  // Larger, bolder 3D height: ~36% of inscribed radius, up to ~10px in screen space
+  const targetWorldBevel = Math.max(3.5, Math.min(10.5, scale * tile.labelRadius * 0.36)) / scale;
+  const maxFrac = Math.min(0.42, targetWorldBevel / Math.max(1e-6, tile.labelRadius));
+
+  const inner: { x: number; y: number }[] = new Array(n);
+  for (let i = 0; i < n; i++) {
+    const v = verts[i];
+    inner[i] = {
+      x: v.x + (cx - v.x) * maxFrac,
+      y: v.y + (cy - v.y) * maxFrac,
+    };
+  }
+
+  // Light direction from top-left (-1/sqrt2, -1/sqrt2) in screen Y-down coords
+  const lx = -Math.SQRT1_2;
+  const ly = -Math.SQRT1_2;
 
   ctx.save();
-  ctx.lineWidth = lineW;
+  // Draw each edge's mitered trapezoidal bevel with a smooth gradient from outer edge -> plateau
+  for (let i = 0; i < n; i++) {
+    const a = verts[i];
+    const b = verts[(i + 1) % n];
+    const ia = inner[i];
+    const ib = inner[(i + 1) % n];
+
+    const ex = b.x - a.x;
+    const ey = b.y - a.y;
+    const elen = Math.hypot(ex, ey);
+    if (elen < 1e-9) continue;
+
+    let nx = ey / elen;
+    let ny = -ex / elen;
+    const mx = (a.x + b.x) * 0.5;
+    const my = (a.y + b.y) * 0.5;
+    if (nx * (mx - cx) + ny * (my - cy) < 0) {
+      nx = -nx;
+      ny = -ny;
+    }
+
+    const imx = (ia.x + ib.x) * 0.5;
+    const imy = (ia.y + ib.y) * 0.5;
+
+    // Directional lighting factor t in [0, 1]: 1 = bright top-left, 0 = deep bottom-right
+    const dot = nx * lx + ny * ly;
+    const t = Math.max(0, Math.min(1, 0.5 + 0.5 * dot));
+
+    // Outer edge luminance has strong contrast (#4c4c4c .. #ffffff);
+    // inner edge blends gradually toward the #c0c0c0 (192) top plateau
+    const outerLum = Math.round(76 + Math.pow(t, 0.9) * (255 - 76));
+    const midLum = Math.round(118 + t * (234 - 118));
+    const innerLum = Math.round(168 + t * (212 - 168));
+
+    const grad = ctx.createLinearGradient(mx, my, imx, imy);
+    grad.addColorStop(0, `rgb(${outerLum}, ${outerLum}, ${outerLum})`);
+    grad.addColorStop(0.55, `rgb(${midLum}, ${midLum}, ${midLum})`);
+    grad.addColorStop(1, `rgb(${innerLum}, ${innerLum}, ${innerLum})`);
+
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.lineTo(ib.x, ib.y);
+    ctx.lineTo(ia.x, ia.y);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Raised top plateau with a subtle gradual top-left -> bottom-right sheen
+  const r = tile.labelRadius * (1 - maxFrac);
+  const topGrad = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+  topGrad.addColorStop(0, '#d2d2d2');
+  topGrad.addColorStop(0.5, baseFill);
+  topGrad.addColorStop(1, '#b4b4b4');
+
+  ctx.fillStyle = topGrad;
+  ctx.beginPath();
+  ctx.moveTo(inner[0].x, inner[0].y);
+  for (let i = 1; i < n; i++) {
+    ctx.lineTo(inner[i].x, inner[i].y);
+  }
+  ctx.closePath();
+  ctx.fill();
+
+  // Sharp 3D ridge lines: corner miter creases (outer -> inner) + top plateau rim
+  const ridgeW = 0.9 / scale;
+  ctx.lineWidth = ridgeW;
   ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
 
   for (let i = 0; i < n; i++) {
     const a = verts[i];
     const b = verts[(i + 1) % n];
-    // Outward normal for CCW polygon edge a->b is (dy, -dx) in standard coords;
-    // in screen Y-down coords, CCW in math coords has centroid to one side, so compute
-    // outward normal directly away from centroid.
+    const ia = inner[i];
+    const ib = inner[(i + 1) % n];
+
+    // Corner miter ridge from outer corner to plateau corner
+    const cnx = a.x - cx;
+    const cny = a.y - cy;
+    const clen = Math.hypot(cnx, cny) || 1;
+    const cDot = (cnx / clen) * lx + (cny / clen) * ly;
+    ctx.strokeStyle =
+      cDot > 0.15
+        ? 'rgba(255, 255, 255, 0.72)'
+        : cDot < -0.15
+          ? 'rgba(48, 48, 48, 0.58)'
+          : 'rgba(96, 96, 96, 0.35)';
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(ia.x, ia.y);
+    ctx.stroke();
+
+    // Top plateau rim ridge
+    const ex = b.x - a.x;
+    const ey = b.y - a.y;
+    const elen = Math.hypot(ex, ey) || 1;
+    let nx = ey / elen;
+    let ny = -ex / elen;
     const mx = (a.x + b.x) * 0.5;
     const my = (a.y + b.y) * 0.5;
-    const nx = mx - cx;
-    const ny = my - cy;
-
-    // Light comes from top-left (-1, -1)
-    const isLit = nx + ny < 0;
-    ctx.strokeStyle = isLit ? palette.bevelLight : palette.bevelDark;
-
-    const ax = a.x + (cx - a.x) * inset;
-    const ay = a.y + (cy - a.y) * inset;
-    const bx = b.x + (cx - b.x) * inset;
-    const by = b.y + (cy - b.y) * inset;
-
+    if (nx * (mx - cx) + ny * (my - cy) < 0) {
+      nx = -nx;
+      ny = -ny;
+    }
+    const eDot = nx * lx + ny * ly;
+    ctx.strokeStyle =
+      eDot > 0
+        ? `rgba(255, 255, 255, ${(0.35 + 0.5 * eDot).toFixed(2)})`
+        : `rgba(55, 55, 55, ${(0.28 + 0.45 * -eDot).toFixed(2)})`;
     ctx.beginPath();
-    ctx.moveTo(ax, ay);
-    ctx.lineTo(bx, by);
+    ctx.moveTo(ia.x, ia.y);
+    ctx.lineTo(ib.x, ib.y);
     ctx.stroke();
   }
+
   ctx.restore();
 }
 
@@ -301,14 +404,19 @@ export function renderBoard(
     }
     ctx.fill();
 
-    // 3D beveled raised edges for unrevealed tiles on Win95 / Xbomb themes
+    // 3D raised trapezoidal bevels for unrevealed tiles on Win95 theme
     if (palette.bevel3d && !isRevealed && !isChordPreview && !(isLost && isMine)) {
-      drawPolygonBevel(ctx, tile, palette, camera.scale);
+      const topFill = palette.unrevealedFill(tile.tileType, isHovered, isNeighbor);
+      drawPolygonBevel(ctx, tile, topFill, camera.scale);
+      ctx.strokeStyle = 'rgba(52, 52, 52, 0.65)';
+      ctx.lineWidth = 0.9 / camera.scale;
+      tracePolygon(ctx, tile);
+      ctx.stroke();
+    } else {
+      ctx.strokeStyle = isRevealed ? palette.borderRevealed : palette.borderUnrevealed;
+      ctx.lineWidth = strokeWidth;
+      ctx.stroke();
     }
-
-    ctx.strokeStyle = isRevealed ? palette.borderRevealed : palette.borderUnrevealed;
-    ctx.lineWidth = strokeWidth;
-    ctx.stroke();
   }
 
   // Chord press-preview outlines

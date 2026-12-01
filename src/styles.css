@@ -529,6 +529,14 @@ body,
   display: flex;
 }
 
+[data-theme='win95'] .board-stage {
+  margin: 8px 14px;
+  border-top: 3px solid #808080;
+  border-left: 3px solid #808080;
+  border-right: 3px solid #ffffff;
+  border-bottom: 3px solid #ffffff;
+}
+
 .board-canvas-container {
   flex: 1;
   width: 100%;

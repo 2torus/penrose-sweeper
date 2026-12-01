@@ -186,3 +186,10 @@ Which landmark tilings and gameplay/ergonomic upgrades should comprise Stage 3?
 - Implemented graph-generalized **3BV** + **3BV/s** stats displayed on win and stored in High Scores.
 - Added keyboard shortcuts (`R` new game, `F` fit view, `Space` flag/chord hovered tile) and touch ergonomics (400ms long-press flagging + two-finger pinch-zoom & pan).
 - Verified with 66/66 passing Vitest unit tests and clean `tsc -b && vite build`.
+
+---
+
+## C15 — Upgraded Win95 3D Bevels with Gradual Shading & Sharp Ridge Lines
+*Refs: D8, C14*
+- Upgraded `drawPolygonBevel` in `boardRenderer.ts` to draw taller mitered trapezoidal bevel faces (~36% inscribed radius) with per-face perpendicular linear gradients, subtle plateau sheen, and crisp corner-miter, plateau-rim, and base-crease ridge lines.
+- Added the classic 3px recessed inset border around the Win95 board stage in `styles.css`.
