@@ -264,6 +264,18 @@ body,
   background: var(--bg-subtle);
 }
 
+.btn-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+}
+
+.github-icon {
+  display: block;
+  flex-shrink: 0;
+}
+
 [data-theme='win95'] .btn {
   background: #c0c0c0;
   border-top: 2px solid #ffffff;
